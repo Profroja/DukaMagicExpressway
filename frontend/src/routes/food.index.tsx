@@ -88,6 +88,7 @@ function FoodPage() {
           <CravingTiles active={craving?.key} onSelect={setCraving} />
         </section>
 
+        {!craving && (
         <section>
           <h2 className="relative mb-5 pb-2 text-2xl font-black text-navy">
             {t("foodRestaurants")}
@@ -105,6 +106,7 @@ function FoodPage() {
             </div>
           )}
         </section>
+        )}
 
         {dishes.length > 0 && (
           <section>

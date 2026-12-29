@@ -118,8 +118,8 @@ export default function FoodScreen() {
           <Text style={styles.heading}>{t("foodCravings")}</Text>
           <CravingRow active={craving?.key} onSelect={setCraving} />
 
-          <Text style={styles.heading}>{t("foodRestaurants")}</Text>
-          {restaurants.length === 0 ? (
+          {!craving && <Text style={styles.heading}>{t("foodRestaurants")}</Text>}
+          {craving ? null : restaurants.length === 0 ? (
             <EmptyState icon="restaurant-outline" title={t("foodEmpty")} />
           ) : (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16 }}>

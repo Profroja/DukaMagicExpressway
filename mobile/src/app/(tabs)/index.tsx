@@ -25,10 +25,16 @@ import { useLanguage } from "@/lib/i18n";
 // Solid tile colours, like the store design.
 const TILE_COLORS = ["#22C55E", "#EF4444", "#3B82F6", "#8B5CF6", "#F59E0B", "#14B8A6"];
 
+const FOOD_SUBCATEGORIES = new Set(["food & drinks", "meat, fish & poultry", "bakery & snacks", "beverages"]);
+
 export default function HomeScreen() {
   const { t } = useLanguage();
   const { width } = useWindowDimensions();
-  const [products, setProducts] = useState<Listing[]>([]);
+  const [allProducts, setProducts] = useState<Listing[]>([]);
+  // Food & drinks have their own tab, so keep them out of Popular Products.
+  const products = allProducts.filter(
+    (p) => !FOOD_SUBCATEGORIES.has(String(p.subcategory ?? "").toLowerCase()),
+  );
   const [services, setServices] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);

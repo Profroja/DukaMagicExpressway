@@ -19,6 +19,9 @@ import foodImage from "@/assets/hero-takeout.jpg";
 import servicesImage from "@/assets/hero-services.jpg";
 import { useLanguage } from "@/lib/LanguageContext";
 
+// Food & drinks live in their own section, not in Popular Products.
+const FOOD_SUBCATEGORIES = new Set(["food & drinks", "meat, fish & poultry", "bakery & snacks", "beverages"]);
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: pageMeta({ title: DEFAULT_TITLE, path: "/" }),
@@ -80,7 +83,12 @@ function Storefront() {
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data) {
-          if (Array.isArray(data.products)) setProducts(data.products);
+          if (Array.isArray(data.products))
+            setProducts(
+              data.products.filter(
+                (p: ApiProduct) => !FOOD_SUBCATEGORIES.has(String(p.subcategory ?? "").toLowerCase()),
+              ),
+            );
           if (Array.isArray(data.services)) setServices(data.services);
         }
       })
