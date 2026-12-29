@@ -91,7 +91,7 @@ RESTAURANTS = [
         "name": "Kahawa Café & Juice Bar",
         "location": "City Centre, Dar es Salaam",
         "description": "Tanzanian coffee, fresh juices, smoothies, breakfast and cakes all day.",
-        "banner": "coffee.jpg",
+        "banner": "cappuccino.jpg",
         "rating": "4.7",
         "menu": [
             ("Cappuccino", DRINK, 5000, "cappuccino.jpg", "Espresso from Kilimanjaro beans with steamed milk foam."),

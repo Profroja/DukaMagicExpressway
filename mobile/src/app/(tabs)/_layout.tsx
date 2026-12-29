@@ -47,6 +47,15 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="food"
+        options={{
+          title: t("tabFood"),
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? "fast-food" : "fast-food-outline"} size={23} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="services"
         options={{
           title: t("tabServices"),

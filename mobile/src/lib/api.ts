@@ -99,6 +99,38 @@ export async function fetchCatalog(
   return { products, services };
 }
 
+export type FoodSection = "food" | "drinks" | "snacks";
+export type Dish = Listing & { section: FoodSection; store_id: string };
+export type Restaurant = {
+  id: string;
+  name: string;
+  description: string;
+  logo_url: string;
+  banner_url: string;
+  location: string;
+  rating: number;
+  rating_count: number;
+  item_count: number;
+  min_price: number | null;
+  has_drinks: boolean;
+  images: string[];
+};
+
+/** Food & Drinks: every restaurant with a menu, plus the newest dishes. */
+export async function fetchFood(): Promise<{ restaurants: Restaurant[]; dishes: Dish[] }> {
+  const data = await request<{ restaurants?: Restaurant[]; dishes?: Dish[] }>("/api/food/");
+  const dishes = data.dishes ?? [];
+  for (const item of dishes) listingCache.set(item.id, item);
+  return { restaurants: data.restaurants ?? [], dishes };
+}
+
+/** One restaurant and its full menu. */
+export async function fetchRestaurant(id: string): Promise<{ restaurant: Restaurant; menu: Dish[] }> {
+  const data = await request<{ restaurant: Restaurant; menu: Dish[] }>(`/api/food/${encodeURIComponent(id)}/`);
+  for (const item of data.menu) listingCache.set(item.id, item);
+  return data;
+}
+
 /** One listing by id - from the cache, else from the full catalog. */
 export async function fetchListing(id: string): Promise<Listing | undefined> {
   const cached = listingCache.get(id);
