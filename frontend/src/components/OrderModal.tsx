@@ -325,7 +325,7 @@ export function OrderModal({
         listingId: product.id,
         title: product.title,
         imageUrl: product.image_url,
-        store: "SokoLink",
+        store: "NasMo",
         quantity,
         total: totalPrice + fee,
         currency,
@@ -357,7 +357,7 @@ export function OrderModal({
     }
   };
 
-  // The customer only ever deals with SokoLink; which store supplies the goods stays internal.
+  // The customer only ever deals with NasMo; which store supplies the goods stays internal.
   const trackingSteps: {
     key: string;
     label: string;
@@ -484,13 +484,13 @@ export function OrderModal({
                 <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-300">
                   {isSwahili ? (
                     <>
-                      Asante kwa kununua na <b className="text-white">SokoLink</b>.{" "}
+                      Asante kwa kununua na <b className="text-white">NasMo</b>.{" "}
                       <b className="text-white">{itemLabel}</b>{" "}
                       {isService ? "imekamilika" : "imekufikia"}.
                     </>
                   ) : (
                     <>
-                      Thank you for shopping with <b className="text-white">SokoLink</b>. Your{" "}
+                      Thank you for shopping with <b className="text-white">NasMo</b>. Your{" "}
                       <b className="text-white">{itemLabel}</b>{" "}
                       {isService ? "is complete" : "has been delivered"}.
                     </>
@@ -530,15 +530,15 @@ export function OrderModal({
                 <p className="mt-3 flex items-center justify-center gap-1 text-sm text-slate-300">
                   {orderStatus === "picked_up"
                     ? isSwahili
-                      ? "SokoLink inakuletea oda yako"
-                      : "SokoLink is bringing your order to you"
+                      ? "NasMo inakuletea oda yako"
+                      : "NasMo is bringing your order to you"
                     : orderStatus === "confirmed" || orderStatus === "sourcing"
                       ? isSwahili
                         ? "Tunakusanya bidhaa zako"
                         : "We are getting your items ready"
                       : isSwahili
-                        ? `SokoLink itakupigia ${phone} kuthibitisha`
-                        : `SokoLink will call ${phone} to confirm`}
+                        ? `NasMo itakupigia ${phone} kuthibitisha`
+                        : `NasMo will call ${phone} to confirm`}
                   <span className="ml-1 flex gap-1">
                     <span className="size-1.5 rounded-full bg-primary animate-bounce" />
                     <span
@@ -597,7 +597,7 @@ export function OrderModal({
               <div className="text-left">
                 <p className="text-xs font-bold text-white">{itemLabel}</p>
                 <p className="text-[11px] text-slate-400">
-                  {isSwahili ? "Inaletwa na SokoLink" : "Delivered by SokoLink"}
+                  {isSwahili ? "Inaletwa na NasMo" : "Delivered by NasMo"}
                 </p>
               </div>
               {isService ? (
@@ -1099,8 +1099,8 @@ export function OrderModal({
                       </h2>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {isSwahili
-                          ? "Weka jina na namba yako ya simu — SokoLink itakupigia na kukuletea."
-                          : "Enter your name and phone — SokoLink will call you and deliver."}
+                          ? "Weka jina na namba yako ya simu — NasMo itakupigia na kukuletea."
+                          : "Enter your name and phone — NasMo will call you and deliver."}
                       </p>
                     </div>
 
@@ -1116,7 +1116,7 @@ export function OrderModal({
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-extrabold text-navy">{product.title}</p>
                         <p className="text-xs text-muted-foreground">
-                          {isService ? "SokoLink" : `${quantity}x · SokoLink`}
+                          {isService ? "NasMo" : `${quantity}x · NasMo`}
                         </p>
                       </div>
                       {isService ? (

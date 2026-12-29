@@ -1025,7 +1025,7 @@ function AdminOrdersPage() {
         <h1 className="text-2xl font-black text-slate-900">Orders</h1>
         <p className="mt-1 text-sm text-slate-500">
           Customer orders come only to you. Confirm with the customer, buy the items from a store
-          (the store only sees SokoLink as the buyer), collect them and deliver.
+          (the store only sees NasMo as the buyer), collect them and deliver.
         </p>
       </div>
 
@@ -1542,7 +1542,7 @@ function SourcingDialog({
                     ? "price not set yet"
                     : money(order.currency, order.total)}
                 </b>
-                . The store will only see SokoLink as the buyer.
+                . The store will only see NasMo as the buyer.
               </>
             )}
           </DialogDescription>

@@ -35,9 +35,9 @@ import {
 export const Route = createFileRoute("/register")({
   head: () => ({
     meta: pageMeta({
-      title: "Sell on SokoLink | Register Your Shop or Service in Tanzania",
+      title: "Sell on NasMo | Register Your Shop or Service in Tanzania",
       description:
-        "Register your shop or service business on SokoLink and reach customers across Tanzania. Uza bidhaa na huduma zako mtandaoni.",
+        "Register your shop or service business on NasMo and reach customers across Tanzania. Uza bidhaa na huduma zako mtandaoni.",
       path: "/register",
     }),
     links: [{ rel: "canonical", href: absolute("/register") }],
@@ -287,7 +287,7 @@ function RegisterPage() {
               <BrandLogo className="size-12 rounded-2xl ring-2 ring-white/20" />
               <div>
                 <strong className="block text-2xl font-black leading-none text-white">
-                  Soko<em className="not-italic text-primary">Link</em>
+                  Nas<em className="not-italic text-primary">Mo</em>
                 </strong>
                 <small className="text-xs font-bold text-white/70">{t("goodsServices")}</small>
               </div>

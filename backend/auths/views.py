@@ -188,9 +188,9 @@ def register_request_view(request):
 
     link = f"{settings.FRONTEND_URL}/register?token={verification.token}"
     try:
-        subject = "Verify your email to start selling on SokoLink"
+        subject = "Verify your email to start selling on NasMo"
         text_body = (
-            f"Welcome to SokoLink!\n\n"
+            f"Welcome to NasMo!\n\n"
             f"Please verify your email address to continue with your vendor "
             f"registration.\n\n{link}\n\n"
             f"(It expires in 24 hours. If you didn't request this, you can "

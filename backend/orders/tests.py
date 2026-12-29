@@ -84,9 +84,9 @@ class PlatformBuyerFlowTests(TestCase):
         self.assertEqual((po["status"], po["price_status"], po["payment_status"]), ("accepted", "agreed", "unpaid"))
         po_id = res.json()["purchase_order_id"]
 
-        # The store's record shows SokoLink as buyer, never the customer.
+        # The store's record shows NasMo as buyer, never the customer.
         raw = json.dumps(self._json("get", "/api/vendor/orders/", self.other_vendor).json())
-        self.assertIn("SokoLink", raw)
+        self.assertIn("NasMo", raw)
         for secret in ("Amina", "0712345678", "Sinza", order_id):
             self.assertNotIn(secret, raw)
 
@@ -730,9 +730,9 @@ class LipaNumberTests(TestCase):
         bad = self._json("post", "/api/admin/payment-accounts/", {"provider": "mpesa", "number": ""})
         self.assertEqual(bad.status_code, 400)
         mpesa = self._json("post", "/api/admin/payment-accounts/",
-                           {"provider": "mpesa", "number": "5544332", "account_name": "SokoLink Ltd"}).json()
+                           {"provider": "mpesa", "number": "5544332", "account_name": "NasMo Ltd"}).json()
         airtel = self._json("post", "/api/admin/payment-accounts/",
-                            {"provider": "airtel_money", "number": "998877", "account_name": "SokoLink"}).json()
+                            {"provider": "airtel_money", "number": "998877", "account_name": "NasMo"}).json()
         self._json("patch", f"/api/admin/payment-accounts/{airtel['account']['id']}/", {"is_active": False})
         self.client.logout()
 
@@ -752,7 +752,7 @@ class LipaNumberTests(TestCase):
         self.assertEqual(res.status_code, 201, res.content)
         saved = QuickOrder.objects.get(pk=res.json()["order_id"])
         self.assertTrue(saved.customer_paid)
-        self.assertEqual(saved.customer_payment_account, "M-Pesa 5544332 (SokoLink Ltd)")
+        self.assertEqual(saved.customer_payment_account, "M-Pesa 5544332 (NasMo Ltd)")
         self.assertEqual(saved.customer_payment_reference, "QJK7H2X9")
 
         # Without paying ahead still works (price on request, old app versions).

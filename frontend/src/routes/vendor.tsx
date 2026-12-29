@@ -16,7 +16,7 @@ import {
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/vendor")({
-  head: () => ({ meta: [{ title: "Vendor | SokoLink" }, NO_INDEX] }),
+  head: () => ({ meta: [{ title: "Vendor | NasMo" }, NO_INDEX] }),
   component: VendorLayout,
 });
 

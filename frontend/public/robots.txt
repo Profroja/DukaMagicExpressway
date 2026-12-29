@@ -1,4 +1,4 @@
-# SokoLink - https://sokolink.co.tz
+# NasMo - https://sokolink.co.tz
 # Shop pages are open to search engines; sign-in and dashboards are private.
 # (/api stays open: Google needs it to render the products on the pages.)
 

@@ -53,7 +53,7 @@ export function HomeHeader() {
         <View style={styles.logoWrap}>
           <Image source={require("@/assets/images/logo.png")} style={styles.logo} contentFit="cover" />
         </View>
-        <Text style={styles.brand}>SokoLink</Text>
+        <Text style={styles.brand}>NasMo</Text>
         <View style={{ flex: 1 }} />
         <Pressable
           onPress={() => router.push(session ? "/staff" : "/staff/login")}

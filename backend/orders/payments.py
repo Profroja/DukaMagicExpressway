@@ -15,7 +15,7 @@ from .models import LipaProvider, PaymentAccount
 
 
 def account_label(account):
-    """How a paid-to number is remembered on the order, e.g. "M-Pesa 123456 (SokoLink Ltd)"."""
+    """How a paid-to number is remembered on the order, e.g. "M-Pesa 123456 (NasMo Ltd)"."""
     return f"{account.label} {account.number} ({account.account_name})"[:200]
 
 

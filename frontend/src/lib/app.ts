@@ -6,7 +6,7 @@
  */
 export const APK = {
   url: "/media/app/sokolink.apk",
-  fileName: "SokoLink.apk",
+  fileName: "NasMo.apk",
   version: "1.0.0",
   sizeMb: 63,
 };

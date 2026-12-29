@@ -2,15 +2,15 @@
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/contact";
 
 export const SITE_URL = "https://sokolink.co.tz";
-export const SITE_NAME = "SokoLink";
+export const SITE_NAME = "NasMo";
 export const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 export const DEFAULT_TITLE =
-  "SokoLink Tanzania | Buy Products & Book Services Online – Fast Delivery";
+  "NasMo Tanzania | Buy Products & Book Services Online – Fast Delivery";
 export const DEFAULT_DESCRIPTION =
-  "SokoLink is Tanzania's online marketplace: shop groceries, electronics, phones, fashion and more, or book trusted services, with fast delivery in Dar es Salaam, Arusha, Mwanza, Dodoma and across Tanzania. Nunua mtandaoni, tunakuletea.";
+  "NasMo is Tanzania's online marketplace: shop groceries, electronics, phones, fashion and more, or book trusted services, with fast delivery in Dar es Salaam, Arusha, Mwanza, Dodoma and across Tanzania. Nunua mtandaoni, tunakuletea.";
 export const KEYWORDS = [
-  "SokoLink",
+  "NasMo",
   "online shopping Tanzania",
   "manunuzi mtandaoni",
   "nunua mtandaoni Tanzania",

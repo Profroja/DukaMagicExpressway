@@ -189,7 +189,7 @@ export function SmartSearch({
                           {item.store} ·{" "}
                         </>
                       )}
-                      {item.subcategory || item.category || item.description || "SokoLink"}
+                      {item.subcategory || item.category || item.description || "NasMo"}
                     </p>
                   </div>
                   {item.tag === "service" ? (

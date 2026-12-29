@@ -547,7 +547,7 @@ export default function ListingScreen() {
                   {listing.title}
                 </Text>
                 <Text style={styles.summaryMeta}>
-                  {isService ? "SokoLink" : `${quantity}x · SokoLink`}
+                  {isService ? "NasMo" : `${quantity}x · NasMo`}
                 </Text>
               </View>
               {isService ? (

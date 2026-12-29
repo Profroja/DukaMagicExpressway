@@ -89,7 +89,7 @@ export function SplashOverlay({ ready }: { ready: boolean }) {
         style={{ alignItems: "center", opacity: textOpacity, transform: [{ translateY: textY }] }}
       >
         <Text style={styles.title}>
-          Soko<Text style={styles.titleAccent}>Link</Text>
+          Nas<Text style={styles.titleAccent}>Mo</Text>
         </Text>
         <Text style={styles.tagline}>{t("splashTagline")}</Text>
       </Animated.View>

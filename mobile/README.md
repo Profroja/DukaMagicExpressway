@@ -1,6 +1,6 @@
-# SokoLink — mobile app
+# NasMo — mobile app
 
-The customer app (Android & iOS) for SokoLink, built with Expo / React Native.
+The customer app (Android & iOS) for NasMo, built with Expo / React Native.
 It uses **the same API as the website** (`backend/`), so orders placed in the app appear on the
 admin Orders page exactly like website orders.
 

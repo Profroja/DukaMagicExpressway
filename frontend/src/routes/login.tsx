@@ -10,8 +10,8 @@ import heroImage from "@/assets/market-hero.jpg";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Login | SokoLink" },
-      { name: "description", content: "Login to your SokoLink account" },
+      { title: "Login | NasMo" },
+      { name: "description", content: "Login to your NasMo account" },
       NO_INDEX,
     ],
   }),
@@ -146,7 +146,7 @@ function LoginPage() {
               <BrandLogo className="size-14 rounded-2xl ring-2 ring-white/20" />
               <div>
                 <strong className="block text-3xl font-black leading-none text-white">
-                  Soko<em className="not-italic text-primary">Link</em>
+                  Nas<em className="not-italic text-primary">Mo</em>
                 </strong>
                 <small className="text-xs font-bold text-white/70">{t("goodsServices")}</small>
               </div>

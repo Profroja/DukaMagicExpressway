@@ -1,4 +1,4 @@
-"""Monthly revenue for SokoLink.
+"""Monthly revenue for NasMo.
 
 How the money is counted for a month:
 

@@ -35,19 +35,19 @@ Notifications.setNotificationHandler({
 
 const TEXT: Record<"en" | "sw", Partial<Record<OrderStatus, [string, string]>>> = {
   en: {
-    contacted: ["📞 We're confirming your order", "SokoLink will call you shortly."],
+    contacted: ["📞 We're confirming your order", "NasMo will call you shortly."],
     confirmed: ["✅ Order confirmed", "Your order is confirmed and being prepared."],
     sourcing: ["📦 Preparing your order", "We're getting your items ready."],
-    picked_up: ["🛵 On the way!", "SokoLink is bringing your order to you."],
-    delivered: ["🎉 Delivered", "Thank you for shopping with SokoLink."],
+    picked_up: ["🛵 On the way!", "NasMo is bringing your order to you."],
+    delivered: ["🎉 Delivered", "Thank you for shopping with NasMo."],
     cancelled: ["Order cancelled", "This order is no longer being processed."],
   },
   sw: {
-    contacted: ["📞 Tunathibitisha oda yako", "SokoLink itakupigia hivi punde."],
+    contacted: ["📞 Tunathibitisha oda yako", "NasMo itakupigia hivi punde."],
     confirmed: ["✅ Oda imethibitishwa", "Oda yako imethibitishwa na inaandaliwa."],
     sourcing: ["📦 Tunaandaa oda yako", "Tunakusanya bidhaa zako."],
-    picked_up: ["🛵 Iko njiani!", "SokoLink inakuletea oda yako."],
-    delivered: ["🎉 Limefika", "Asante kwa kununua na SokoLink."],
+    picked_up: ["🛵 Iko njiani!", "NasMo inakuletea oda yako."],
+    delivered: ["🎉 Limefika", "Asante kwa kununua na NasMo."],
     cancelled: ["Oda imeghairiwa", "Oda hii haishughulikiwi tena."],
   },
 };

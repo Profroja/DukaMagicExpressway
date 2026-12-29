@@ -197,7 +197,7 @@ export function AppDownloadSection() {
         <div className="md:justify-self-end">
           <img
             src={appShowcase}
-            alt="SokoLink app: home screen and the Groceries list"
+            alt="NasMo app: home screen and the Groceries list"
             width={1000}
             height={835}
             loading="lazy"

@@ -1,7 +1,7 @@
 const { withAppBuildGradle } = require("expo/config-plugins");
 
 /**
- * Signs release builds (APK and AAB) with the SokoLink upload key instead of
+ * Signs release builds (APK and AAB) with the NasMo upload key instead of
  * the debug key. The key and its passwords live in mobile/credentials/
  * (gitignored); without that folder release builds fall back to debug signing.
  */

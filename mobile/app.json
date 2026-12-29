@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "SokoLink",
+    "name": "NasMo",
     "slug": "duka-magic-expressway",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -32,7 +32,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "SokoLink uses your location to deliver your order and calculate the delivery fee."
+          "locationWhenInUsePermission": "NasMo uses your location to deliver your order and calculate the delivery fee."
         }
       ],
       [

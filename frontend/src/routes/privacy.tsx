@@ -9,9 +9,9 @@ import { absolute, pageMeta } from "@/lib/seo";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: pageMeta({
-      title: "Privacy Policy | SokoLink",
+      title: "Privacy Policy | NasMo",
       description:
-        "How SokoLink collects, uses, shares and protects personal data for its shopping and delivery app and website.",
+        "How NasMo collects, uses, shares and protects personal data for its shopping and delivery app and website.",
       path: "/privacy",
     }),
     links: [{ rel: "canonical", href: absolute("/privacy") }],
@@ -37,7 +37,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
     home: "Home",
     title: "Privacy Policy",
     subtitle:
-      "How SokoLink collects, uses, shares and protects personal data when you use our website and mobile app.",
+      "How NasMo collects, uses, shares and protects personal data when you use our website and mobile app.",
     effective: "Effective: 27 October 2026",
     lastUpdated: "Last updated: 27 October 2026",
     sections: [
@@ -45,11 +45,11 @@ const CONTENT: Record<"en" | "sw", Copy> = {
         id: "who-we-are",
         title: "1. Who we are",
         blocks: [
-          'SokoLink ("SokoLink", "we", "us" or "our") provides an online marketplace and delivery service in Tanzania through https://sokolink.co.tz and the SokoLink mobile application (package name com.sokolink.app).',
-          "SokoLink is the controller of the personal data processed through the app and website. We are based in Dar es Salaam, Tanzania, and you can contact us at " +
+          'NasMo ("NasMo", "we", "us" or "our") provides an online marketplace and delivery service in Tanzania through https://sokolink.co.tz and the NasMo mobile application (package name com.sokolink.app).',
+          "NasMo is the controller of the personal data processed through the app and website. We are based in Dar es Salaam, Tanzania, and you can contact us at " +
             CONTACT_EMAIL +
             ".",
-          "This Privacy Policy applies to customers, vendors, delivery staff, and visitors to our website and app. By using SokoLink, you acknowledge the practices described in this policy.",
+          "This Privacy Policy applies to customers, vendors, delivery staff, and visitors to our website and app. By using NasMo, you acknowledge the practices described in this policy.",
         ],
       },
       {
@@ -64,7 +64,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
             "Vendor and staff details: business name, store information, email, phone number, role, and activity within the platform.",
             "Support communications: messages, emails, or call notes you send to us.",
             "Device and technical data: app version, device type and operating system, IP address, server logs, notification permission status, language preference, and data stored on your device such as your cart, saved orders, and settings.",
-            "Location data: your precise or approximate location when you allow the permission, used to calculate delivery fees, deliver your order, and send your order to the SokoLink team in your city. You can type an address instead of sharing GPS location.",
+            "Location data: your precise or approximate location when you allow the permission, used to calculate delivery fees, deliver your order, and send your order to the NasMo team in your city. You can type an address instead of sharing GPS location.",
           ],
           "We do not intentionally collect sensitive personal data such as health information, religious beliefs, or biometric data, and we do not knowingly collect data from children.",
         ],
@@ -111,7 +111,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
         blocks: [
           "We share personal data only as needed to provide the service:",
           [
-            "Stores and vendors: SokoLink buys the items from the store on your behalf. The store receives only the item, quantity and price - never your name, phone number or address.",
+            "Stores and vendors: NasMo buys the items from the store on your behalf. The store receives only the item, quantity and price - never your name, phone number or address.",
             "Delivery staff and riders receive your name, phone number, delivery address, and order details so they can deliver to you.",
             "Payment providers and mobile money operators receive the information needed to confirm and reconcile your payment.",
             "Technology service providers support our hosting, database, email or SMS delivery, mapping and distance calculations (such as Google Maps), and app infrastructure. They process data on our behalf under contracts and only for the purposes we specify.",
@@ -172,7 +172,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
         id: "children",
         title: "11. Children",
         blocks: [
-          "SokoLink is not intended for children under 18. We do not knowingly collect personal data from children. If you believe a child has provided personal data to us, please contact us and we will delete it.",
+          "NasMo is not intended for children under 18. We do not knowingly collect personal data from children. If you believe a child has provided personal data to us, please contact us and we will delete it.",
         ],
       },
       {
@@ -193,7 +193,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
         id: "changes",
         title: "14. Changes to this policy",
         blocks: [
-          "We may update this Privacy Policy from time to time. The updated version will be posted on this page with a new effective date. If we make material changes, we will notify you through the app or website. Continued use of SokoLink after an update means you accept the updated policy.",
+          "We may update this Privacy Policy from time to time. The updated version will be posted on this page with a new effective date. If we make material changes, we will notify you through the app or website. Continued use of NasMo after an update means you accept the updated policy.",
         ],
       },
       {
@@ -206,7 +206,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
     ],
     contactTitle: "Data protection contact",
     contactBody:
-      "SokoLink, Dar es Salaam, Tanzania. Email us at " +
+      "NasMo, Dar es Salaam, Tanzania. Email us at " +
       CONTACT_EMAIL +
       " and we will respond as soon as possible.",
   },
@@ -214,7 +214,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
     home: "Nyumbani",
     title: "Sera ya Faragha",
     subtitle:
-      "Jinsi SokoLink inavyokusanya, kutumia, kushiriki na kulinda taarifa binafsi unapotumia tovuti na programu yetu ya simu.",
+      "Jinsi NasMo inavyokusanya, kutumia, kushiriki na kulinda taarifa binafsi unapotumia tovuti na programu yetu ya simu.",
     effective: "Ilianza kutumika: 27 Oktoba 2026",
     lastUpdated: "Ilisasishwa mwisho: 27 Oktoba 2026",
     sections: [
@@ -222,11 +222,11 @@ const CONTENT: Record<"en" | "sw", Copy> = {
         id: "who-we-are",
         title: "1. Sisi ni nani",
         blocks: [
-          'SokoLink ("SokoLink", "sisi" au "yetu") inatoa soko la mtandaoni na huduma ya uletaji Tanzania kupitia https://sokolink.co.tz na programu ya simu ya SokoLink (package com.sokolink.app).',
-          "SokoLink ndiye msimamizi wa taarifa binafsi zinazochakatwa kupitia programu na tovuti. Tuko Dar es Salaam, Tanzania, na unaweza kuwasiliana nasi kwa " +
+          'NasMo ("NasMo", "sisi" au "yetu") inatoa soko la mtandaoni na huduma ya uletaji Tanzania kupitia https://sokolink.co.tz na programu ya simu ya NasMo (package com.sokolink.app).',
+          "NasMo ndiye msimamizi wa taarifa binafsi zinazochakatwa kupitia programu na tovuti. Tuko Dar es Salaam, Tanzania, na unaweza kuwasiliana nasi kwa " +
             CONTACT_EMAIL +
             ".",
-          "Sera hii ya Faragha inahusu wateja, wauzaji, wafanyakazi wa uletaji, na wageni wa tovuti na programu yetu. Kwa kutumia SokoLink, unakubali maelezo yaliyo katika sera hii.",
+          "Sera hii ya Faragha inahusu wateja, wauzaji, wafanyakazi wa uletaji, na wageni wa tovuti na programu yetu. Kwa kutumia NasMo, unakubali maelezo yaliyo katika sera hii.",
         ],
       },
       {
@@ -241,7 +241,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
             "Taarifa za wauzaji na wafanyakazi: jina la biashara, taarifa za duka, barua pepe, namba ya simu, jukumu, na shughuli ndani ya mfumo.",
             "Mawasiliano ya msaada: ujumbe, barua pepe, au maelezo ya simu unazotutumia.",
             "Taarifa za kifaa na kiufundi: toleo la programu, aina ya kifaa na mfumo wake, anwani ya IP, kumbukumbu za seva, hali ya ruhusa ya arifa, lugha unayopendelea, na data iliyohifadhiwa kwenye kifaa chako kama kikapu, oda zilizohifadhiwa, na mipangilio.",
-            "Taarifa za mahali: mahali pako halisi au takriban unaporuhusu, kwa ajili ya kuhesabu gharama ya usafiri, kukuletea oda, na kupeleka oda yako kwa timu ya SokoLink ya mji wako. Unaweza kuandika anwani badala ya kushiriki mahali pa GPS.",
+            "Taarifa za mahali: mahali pako halisi au takriban unaporuhusu, kwa ajili ya kuhesabu gharama ya usafiri, kukuletea oda, na kupeleka oda yako kwa timu ya NasMo ya mji wako. Unaweza kuandika anwani badala ya kushiriki mahali pa GPS.",
           ],
           "Hatukusanyi kwa makusudi taarifa nyeti kama taarifa za afya, imani ya dini, au alama za kibaiolojia, na hatukusanyi kwa makusudi taarifa za watoto.",
         ],
@@ -288,7 +288,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
         blocks: [
           "Tunashiriki taarifa binafsi pale tu inapohitajika kutoa huduma:",
           [
-            "Maduka na wauzaji: SokoLink hununua bidhaa dukani kwa niaba yako. Duka hupokea bidhaa, idadi na bei tu - kamwe si jina lako, namba ya simu wala anwani yako.",
+            "Maduka na wauzaji: NasMo hununua bidhaa dukani kwa niaba yako. Duka hupokea bidhaa, idadi na bei tu - kamwe si jina lako, namba ya simu wala anwani yako.",
             "Wafanyakazi wa uletaji na madereva hupokea jina lako, namba ya simu, anwani ya kuletewa, na maelezo ya oda ili wakuletee.",
             "Watoa huduma za malipo na mitandao ya pesa za simu hupokea taarifa zinazohitajika kuthibitisha na kuoanisha malipo yako.",
             "Watoa huduma wa teknolojia wanasaidia seva, hifadhidata, utumaji wa barua pepe au SMS, ramani na hesabu za umbali (kama Google Maps), na miundombinu ya programu. Wanachakata data kwa niaba yetu chini ya mikataba na kwa madhumuni tunayoeleza tu.",
@@ -349,7 +349,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
         id: "children",
         title: "11. Watoto",
         blocks: [
-          "SokoLink haikusudiwi watoto chini ya miaka 18. Hatukusanyi kwa makusudi taarifa binafsi za watoto. Ukiamini mtoto ametupa taarifa binafsi, tafadhali wasiliana nasi na tutazifuta.",
+          "NasMo haikusudiwi watoto chini ya miaka 18. Hatukusanyi kwa makusudi taarifa binafsi za watoto. Ukiamini mtoto ametupa taarifa binafsi, tafadhali wasiliana nasi na tutazifuta.",
         ],
       },
       {
@@ -370,7 +370,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
         id: "changes",
         title: "14. Mabadiliko ya sera hii",
         blocks: [
-          "Tunaweza kusasisha Sera hii ya Faragha mara kwa mara. Toleo lililosasishwa litawekwa kwenye ukurasa huu na tarehe mpya ya kuanza kutumika. Tukifanya mabadiliko makubwa, tutakujulisha kupitia programu au tovuti. Kuendelea kutumia SokoLink baada ya sasisho kunamaanisha unakubali sera iliyosasishwa.",
+          "Tunaweza kusasisha Sera hii ya Faragha mara kwa mara. Toleo lililosasishwa litawekwa kwenye ukurasa huu na tarehe mpya ya kuanza kutumika. Tukifanya mabadiliko makubwa, tutakujulisha kupitia programu au tovuti. Kuendelea kutumia NasMo baada ya sasisho kunamaanisha unakubali sera iliyosasishwa.",
         ],
       },
       {
@@ -383,7 +383,7 @@ const CONTENT: Record<"en" | "sw", Copy> = {
     ],
     contactTitle: "Mawasiliano ya ulinzi wa data",
     contactBody:
-      "SokoLink, Dar es Salaam, Tanzania. Tutumie barua pepe kwa " +
+      "NasMo, Dar es Salaam, Tanzania. Tutumie barua pepe kwa " +
       CONTACT_EMAIL +
       " na tutajibu haraka iwezekanavyo.",
   },
@@ -400,7 +400,7 @@ function PrivacyPage() {
           <Link to="/" className="flex items-center gap-2">
             <BrandLogo className="size-9 rounded-xl" />
             <strong className="text-lg leading-none text-navy">
-              Soko<em className="not-italic text-primary">Link</em>
+              Nas<em className="not-italic text-primary">Mo</em>
             </strong>
           </Link>
           <div className="flex items-center gap-2">
@@ -444,7 +444,7 @@ function PrivacyPage() {
       <main className="mx-auto max-w-4xl px-4 py-10 lg:px-7">
         <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-slate-900 to-orange-900 p-6 text-white shadow-xl sm:p-9">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white/90 ring-1 ring-white/20">
-            <ShieldCheck className="size-4 text-primary" /> SokoLink
+            <ShieldCheck className="size-4 text-primary" /> NasMo
           </span>
           <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">{copy.title}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">
@@ -501,7 +501,7 @@ function PrivacyPage() {
 
         <p className="mt-8 text-center text-xs text-slate-400">
           <Link to="/" className="font-bold text-primary hover:underline">
-            SokoLink
+            NasMo
           </Link>{" "}
           &middot; https://sokolink.co.tz
         </p>

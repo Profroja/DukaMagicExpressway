@@ -75,7 +75,7 @@ export const translations = {
 
     // App download section
     appEyebrow: "Get the app",
-    appTitle: "Shop faster with the SokoLink app",
+    appTitle: "Shop faster with the NasMo app",
     appSubtitle: "Order goods, book services and follow every delivery — right from your phone.",
     appFeature1: "Order in a few taps",
     appFeature2: "Track every delivery live",
@@ -87,17 +87,17 @@ export const translations = {
     apkInfo: "Free APK",
     apkHowTitle: "How to install on Android",
     apkStep1: "Tap Download for Android and wait for the file",
-    apkStep2: "Open SokoLink.apk from your downloads",
+    apkStep2: "Open NasMo.apk from your downloads",
     apkStep3: "If asked, allow \"Install unknown apps\", then tap Install",
     apkNote: "Coming to Google Play soon.",
-    promptTitle: "SokoLink App",
+    promptTitle: "NasMo App",
     promptText: "Faster orders and live delivery tracking",
     promptInstall: "Install",
     promptClose: "Close",
 
     // Partners section (vendor sign-up + login)
     partnersEyebrow: "For vendors & partners",
-    partnersTitle: "Grow with SokoLink",
+    partnersTitle: "Grow with NasMo",
     partnersSubtitle: "Sell your goods and services to more customers — we buy from you and handle delivery.",
     joinUsTitle: "Jiunge Nasi",
     joinUsDesc: "Register your business and start receiving orders.",
@@ -237,7 +237,7 @@ export const translations = {
 
     // App download section
     appEyebrow: "Pakua programu",
-    appTitle: "Nunua haraka zaidi kwa programu ya SokoLink",
+    appTitle: "Nunua haraka zaidi kwa programu ya NasMo",
     appSubtitle: "Agiza bidhaa, weka huduma na fuatilia kila usafirishaji — moja kwa moja kwenye simu yako.",
     appFeature1: "Agiza kwa kugusa mara chache",
     appFeature2: "Fuatilia kila usafirishaji",
@@ -249,17 +249,17 @@ export const translations = {
     apkInfo: "APK ya bure",
     apkHowTitle: "Jinsi ya kusakinisha kwenye Android",
     apkStep1: "Gusa Pakua kwa Android na usubiri faili",
-    apkStep2: "Fungua SokoLink.apk kwenye vipakuliwa (Downloads)",
+    apkStep2: "Fungua NasMo.apk kwenye vipakuliwa (Downloads)",
     apkStep3: "Ukiulizwa, ruhusu \"Install unknown apps\", kisha gusa Install",
     apkNote: "Inakuja Google Play hivi karibuni.",
-    promptTitle: "Programu ya SokoLink",
+    promptTitle: "Programu ya NasMo",
     promptText: "Agiza haraka na fuatilia oda yako moja kwa moja",
     promptInstall: "Pakua",
     promptClose: "Funga",
 
     // Partners section (vendor sign-up + login)
     partnersEyebrow: "Kwa wauzaji na washirika",
-    partnersTitle: "Kua pamoja na SokoLink",
+    partnersTitle: "Kua pamoja na NasMo",
     partnersSubtitle: "Uza bidhaa na huduma zako kwa wateja wengi zaidi — tunanunua kwako na kushughulikia usafirishaji.",
     joinUsTitle: "Jiunge Nasi",
     joinUsDesc: "Sajili biashara yako na anza kupokea oda.",

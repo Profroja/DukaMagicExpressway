@@ -24,7 +24,7 @@ import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin | SokoLink" }, NO_INDEX] }),
+  head: () => ({ meta: [{ title: "Admin | NasMo" }, NO_INDEX] }),
   component: AdminLayout,
 });
 
@@ -102,7 +102,7 @@ function AdminLayout() {
           <div className="flex items-center gap-2">
             <BrandLogo className="size-8 rounded-lg" />
             <span className="font-bold text-lg text-white">
-              Soko<em className="not-italic text-primary">Link</em>
+              Nas<em className="not-italic text-primary">Mo</em>
             </span>
           </div>
           <button

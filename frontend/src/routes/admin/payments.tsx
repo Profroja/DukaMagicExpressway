@@ -234,7 +234,7 @@ function AdminPaymentsPage() {
                 id="aname"
                 value={draft.account_name}
                 onChange={(e) => setDraft({ ...draft, account_name: e.target.value })}
-                placeholder="e.g. SOKOLINK LTD"
+                placeholder="e.g. NASMO LTD"
                 className="mt-1.5"
               />
             </div>

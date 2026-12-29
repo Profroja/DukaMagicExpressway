@@ -25,7 +25,7 @@ export function AppHeader({ title, subtitle }: { title?: string; subtitle?: stri
         ) : (
           <>
             <Text style={styles.brand}>
-              SokoLink
+              NasMo
             </Text>
             <Text style={styles.subtitle}>{t("tagline")}</Text>
           </>
