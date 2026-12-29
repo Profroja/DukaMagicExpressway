@@ -27,16 +27,16 @@ const SLIDES: {
     accent: "heroShopAccent",
   },
   {
-    image: require("@/assets/images/banners/hero-groceries.jpg"),
-    title: "heroGroceriesTitle",
-    accent: "heroGroceriesAccent",
-    target: "Groceries",
-  },
-  {
     image: require("@/assets/images/banners/hero-takeout.jpg"),
     title: "heroFoodTitle",
     accent: "heroFoodAccent",
-    target: "Food & Drinks",
+    target: "food",
+  },
+  {
+    image: require("@/assets/images/banners/hero-services.jpg"),
+    title: "heroServicesTitle",
+    accent: "heroServicesAccent",
+    target: "services",
   },
 ];
 
@@ -64,7 +64,9 @@ export function HeroCarousel({ width }: { width: number }) {
   }, [width]);
 
   const open = (target?: string) =>
-    target
+    target === "food" || target === "services"
+      ? router.push(`/(tabs)/${target}`)
+      : target
       ? router.push({ pathname: "/category/[index]", params: { index: target } })
       : router.push("/categories");
 

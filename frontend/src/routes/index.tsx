@@ -15,7 +15,7 @@ import { CategoryBar, CategorySidebar } from "@/components/CategoryBar";
 import { FoodSection } from "@/components/FoodCards";
 import riderImage from "@/assets/hero-rider.jpg";
 import shopImage from "@/assets/market-hero.jpg";
-import groceriesImage from "@/assets/hero-groceries.jpg";
+import foodImage from "@/assets/hero-takeout.jpg";
 import servicesImage from "@/assets/hero-services.jpg";
 import { useLanguage } from "@/lib/LanguageContext";
 
@@ -106,24 +106,28 @@ function Storefront() {
       title: t("slideRiderTitle"),
       tag: t("slideRiderTag"),
       service: false,
+      href: "#products",
     },
     {
       image: shopImage,
       title: t("slideShopTitle"),
       tag: t("slideShopTag"),
       service: false,
+      href: "#products",
     },
     {
-      image: groceriesImage,
-      title: t("slideGroceriesTitle"),
-      tag: t("slideGroceriesTag"),
+      image: foodImage,
+      title: t("slideFoodTitle"),
+      tag: t("slideFoodTag"),
       service: false,
+      href: "/food",
     },
     {
       image: servicesImage,
       title: t("slideServicesTitle"),
       tag: t("slideServicesTag"),
       service: true,
+      href: "#services",
     },
   ];
   const current = slides[slide % slides.length]!;
@@ -190,7 +194,7 @@ function Storefront() {
               </h1>
 
               <a
-                href={current.service ? "#services" : "#products"}
+                href={current.href}
                 className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-orange-600 px-4 py-2 text-sm font-black text-white shadow-lg shadow-primary/30 transition hover:brightness-110 md:mt-9 md:gap-3 md:rounded-full md:px-8 md:py-4 md:text-xl"
               >
                 <ShoppingCart className="size-4 md:size-6" />{" "}
