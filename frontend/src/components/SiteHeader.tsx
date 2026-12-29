@@ -3,6 +3,22 @@ import { CustomerCart } from "@/components/CustomerCart";
 import { CustomerOrders } from "@/components/CustomerOrders";
 import { SmartSearch, type CatalogItem } from "@/components/SmartSearch";
 import { useLanguage } from "@/lib/LanguageContext";
+import { UtensilsCrossed } from "lucide-react";
+
+/** Shortcut to the Food & Drinks section. */
+function FoodLink({ compact = false }: { compact?: boolean }) {
+  const { t } = useLanguage();
+  return (
+    <a
+      href="/food"
+      aria-label={t("foodNav")}
+      className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-2 text-xs font-black text-primary transition hover:bg-primary hover:text-white"
+    >
+      <UtensilsCrossed className="size-4" />
+      {!compact && <span className="hidden xl:inline">{t("foodNav")}</span>}
+    </a>
+  );
+}
 
 /** Logo + tagline, the big search box, and the cart / my orders buttons. */
 export function SiteHeader({
@@ -30,6 +46,7 @@ export function SiteHeader({
           <SmartSearch placeholder={t("searchPlaceholder")} onSelect={onSearchSelect} />
         </div>
         <div className="flex items-center gap-2 md:gap-3">
+          <FoodLink />
           <CustomerOrders />
           <CustomerCart />
         </div>
@@ -50,6 +67,7 @@ export function SiteHeader({
             </span>
           </a>
           <div className="flex items-center gap-2">
+            <FoodLink compact />
             <CustomerOrders />
             <CustomerCart />
           </div>

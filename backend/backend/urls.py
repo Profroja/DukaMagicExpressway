@@ -21,6 +21,7 @@ from django.urls import path
 
 from auths import views as auths_views
 from catalog import views as catalog_views
+from catalog import food as catalog_food
 from orders import delivery as orders_delivery
 from orders import finance as orders_finance
 from orders import payments as orders_payments
@@ -43,6 +44,8 @@ urlpatterns = [
     path('api/vendor/categories/', catalog_views.vendor_categories_view),
     path('api/categories/', stores_views.public_categories_view),
     path('api/catalog/', catalog_views.public_catalog_view),
+    path('api/food/', catalog_food.public_food_view),
+    path('api/food/<uuid:store_id>/', catalog_food.public_restaurant_view),
     path('api/delivery/quote/', orders_delivery.delivery_quote_view),
     path('api/delivery/map/', orders_delivery.delivery_map_view),
     path('api/orders/quick/', orders_views.quick_order_view),

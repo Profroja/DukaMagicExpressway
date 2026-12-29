@@ -27,6 +27,8 @@ import { Route as AdminStoresRouteImport } from './routes/admin/stores'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin/subscriptions'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as CategoryCategoryIdRouteImport } from './routes/category.$categoryId'
+import { Route as FoodIndexRouteImport } from './routes/food.index'
+import { Route as FoodRestaurantIdRouteImport } from './routes/food.$restaurantId'
 import { Route as VendorIndexRouteImport } from './routes/vendor/index'
 import { Route as VendorOrdersRouteImport } from './routes/vendor/orders'
 import { Route as VendorProductsRouteImport } from './routes/vendor/products'
@@ -122,6 +124,16 @@ const CategoryCategoryIdRoute = CategoryCategoryIdRouteImport.update({
   path: '/category/$categoryId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FoodIndexRoute = FoodIndexRouteImport.update({
+  id: '/food/',
+  path: '/food/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FoodRestaurantIdRoute = FoodRestaurantIdRouteImport.update({
+  id: '/food/$restaurantId',
+  path: '/food/$restaurantId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VendorIndexRoute = VendorIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -161,10 +173,12 @@ export interface FileRoutesByFullPath {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/users': typeof AdminUsersRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/food/$restaurantId': typeof FoodRestaurantIdRoute
   '/vendor/orders': typeof VendorOrdersRoute
   '/vendor/products': typeof VendorProductsRoute
   '/vendor/profile': typeof VendorProfileRoute
   '/admin/': typeof AdminIndexRoute
+  '/food/': typeof FoodIndexRoute
   '/vendor/': typeof VendorIndexRoute
 }
 export interface FileRoutesByTo {
@@ -183,10 +197,12 @@ export interface FileRoutesByTo {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/users': typeof AdminUsersRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/food/$restaurantId': typeof FoodRestaurantIdRoute
   '/vendor/orders': typeof VendorOrdersRoute
   '/vendor/products': typeof VendorProductsRoute
   '/vendor/profile': typeof VendorProfileRoute
   '/admin': typeof AdminIndexRoute
+  '/food': typeof FoodIndexRoute
   '/vendor': typeof VendorIndexRoute
 }
 export interface FileRoutesById {
@@ -208,10 +224,12 @@ export interface FileRoutesById {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/users': typeof AdminUsersRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/food/$restaurantId': typeof FoodRestaurantIdRoute
   '/vendor/orders': typeof VendorOrdersRoute
   '/vendor/products': typeof VendorProductsRoute
   '/vendor/profile': typeof VendorProfileRoute
   '/admin/': typeof AdminIndexRoute
+  '/food/': typeof FoodIndexRoute
   '/vendor/': typeof VendorIndexRoute
 }
 export interface FileRouteTypes {
@@ -234,10 +252,12 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/admin/users'
     | '/category/$categoryId'
+    | '/food/$restaurantId'
     | '/vendor/orders'
     | '/vendor/products'
     | '/vendor/profile'
     | '/admin/'
+    | '/food/'
     | '/vendor/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -256,10 +276,12 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/admin/users'
     | '/category/$categoryId'
+    | '/food/$restaurantId'
     | '/vendor/orders'
     | '/vendor/products'
     | '/vendor/profile'
     | '/admin'
+    | '/food'
     | '/vendor'
   id:
     | '__root__'
@@ -280,10 +302,12 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/admin/users'
     | '/category/$categoryId'
+    | '/food/$restaurantId'
     | '/vendor/orders'
     | '/vendor/products'
     | '/vendor/profile'
     | '/admin/'
+    | '/food/'
     | '/vendor/'
   fileRoutesById: FileRoutesById
 }
@@ -296,6 +320,8 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VendorRoute: typeof VendorRouteWithChildren
   CategoryCategoryIdRoute: typeof CategoryCategoryIdRoute
+  FoodRestaurantIdRoute: typeof FoodRestaurantIdRoute
+  FoodIndexRoute: typeof FoodIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -426,6 +452,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategoryCategoryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/food/': {
+      id: '/food/'
+      path: '/food'
+      fullPath: '/food/'
+      preLoaderRoute: typeof FoodIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/food/$restaurantId': {
+      id: '/food/$restaurantId'
+      path: '/food/$restaurantId'
+      fullPath: '/food/$restaurantId'
+      preLoaderRoute: typeof FoodRestaurantIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vendor/': {
       id: '/vendor/'
       path: '/'
@@ -511,6 +551,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VendorRoute: VendorRouteWithChildren,
   CategoryCategoryIdRoute: CategoryCategoryIdRoute,
+  FoodRestaurantIdRoute: FoodRestaurantIdRoute,
+  FoodIndexRoute: FoodIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

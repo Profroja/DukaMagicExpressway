@@ -12,6 +12,7 @@ import { ServicePrice } from "@/components/ServicePrice";
 import type { CatalogItem } from "@/components/SmartSearch";
 import { addToCart } from "@/lib/customerCart";
 import { CategoryBar, CategorySidebar } from "@/components/CategoryBar";
+import { FoodSection } from "@/components/FoodCards";
 import riderImage from "@/assets/hero-rider.jpg";
 import shopImage from "@/assets/market-hero.jpg";
 import groceriesImage from "@/assets/hero-groceries.jpg";
@@ -285,6 +286,8 @@ function Storefront() {
             />
           )}
         </section>
+
+        <FoodSection onOrder={openOrder} />
 
         {/* Services: one sliding row of the same cards as the products */}
         <section id="services" className="pb-10">
