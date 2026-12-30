@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
+import { IncomingOrders } from "@/components/IncomingOrders";
 import {
   AlertCircle,
   ArrowDownLeft,
@@ -233,6 +234,8 @@ function AdminDashboard() {
         </div>
         <MonthPicker value={month} onChange={setMonth} />
       </div>
+
+      <IncomingOrders />
 
       {error && (
         <p className="mb-6 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">

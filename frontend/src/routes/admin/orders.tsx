@@ -290,22 +290,25 @@ function AdminOrdersPage() {
   // The order open in the Process view (the list is hidden meanwhile).
   const [processingId, setProcessingId] = useState<string | null>(null);
 
-  const loadOrders = async () => {
-    setLoading(true);
+  const loadOrders = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const response = await fetch("/api/admin/orders/", { credentials: "include" });
       if (!response.ok) return;
       const data = await response.json();
       setOrders(data.orders || []);
     } catch {
-      setOrders([]);
+      if (!silent) setOrders([]);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
     loadOrders();
+    // Keep the list live so new orders show up without reloading the page.
+    const timer = window.setInterval(() => loadOrders(true), 15000);
+    return () => window.clearInterval(timer);
   }, []);
 
   const replaceOrder = (updated: AdminOrder) =>
@@ -1382,12 +1385,14 @@ function SourcingDialog({
   const [storeQuery, setStoreQuery] = useState("");
   const [storeMatches, setStoreMatches] = useState<KnownStore[]>([]);
   const [storeSearching, setStoreSearching] = useState(false);
+  const [unlistedPhone, setUnlistedPhone] = useState("");
   const isBooking = order?.listing_type === "service";
 
   useEffect(() => {
     if (!order) return;
     setStoreQuery("");
     setStoreMatches([]);
+    setUnlistedPhone("");
     setSelected(null);
     setQuantity(order.quantity);
     setUnitPrice("");
@@ -1446,6 +1451,28 @@ function SourcingDialog({
     });
   };
 
+  /** A store we know that is not on NasMo: just the name (and phone if typed). */
+  const chooseUnlisted = () => {
+    if (!order || !storeQuery.trim()) return;
+    choose({
+      listing_id: "",
+      title: order.product_title,
+      image_url: order.product_image,
+      store: storeQuery.trim(),
+      store_id: "",
+      region: "",
+      store_location: "",
+      store_phone: "",
+      store_owner: "",
+      price: order.price_on_request ? "0" : order.unit_price,
+      currency: order.currency,
+      stock_quantity: null,
+      in_stock: true,
+      is_original: false,
+      store_status: "unlisted",
+    });
+  };
+
   const choose = (option: SourcingOption) => {
     setSelected(option);
     const listed = Number(option.price);
@@ -1494,7 +1521,9 @@ function SourcingDialog({
           // A store picked by name gets the customer's own product.
           ...(selected.listing_id
             ? { listing_id: selected.listing_id }
-            : { store_id: selected.store_id }),
+            : selected.store_id
+              ? { store_id: selected.store_id }
+              : { store_name: selected.store, store_phone: unlistedPhone.trim() }),
           quantity,
           admin_note: note,
           ...(askQuote ? { request_quote: true } : { unit_price: price }),
@@ -1579,6 +1608,25 @@ function SourcingDialog({
                 className="h-11 pl-9"
               />
             </div>
+
+            {storeQuery.trim() && !storeSearching && (
+              <div className="rounded-xl border border-dashed border-primary/50 bg-orange-50/40 p-3">
+                <p className="text-sm font-bold text-slate-800">
+                  Not on NasMo? Buy from "{storeQuery.trim()}" by name
+                </p>
+                <div className="mt-2 flex gap-2">
+                  <Input
+                    placeholder="Store phone (optional)"
+                    value={unlistedPhone}
+                    onChange={(e) => setUnlistedPhone(e.target.value)}
+                    className="h-10"
+                  />
+                  <Button type="button" onClick={chooseUnlisted} className="h-10 shrink-0">
+                    Use this store
+                  </Button>
+                </div>
+              </div>
+            )}
 
             <div className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
               {!storeQuery.trim() ? (

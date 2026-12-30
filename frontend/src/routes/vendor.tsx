@@ -20,7 +20,7 @@ export const Route = createFileRoute("/vendor")({
   component: VendorLayout,
 });
 
-const baseMenuItems = [{ icon: ShoppingCart, label: "Orders", href: "/vendor/orders" }];
+// Vendors only post products: NasMo staff handle every customer order.
 
 function VendorLayout() {
   const location = useLocation();
@@ -39,7 +39,6 @@ function VendorLayout() {
       label: isMixedStore ? "Products & Services" : isServiceStore ? "Services" : "Products",
       href: "/vendor/products",
     },
-    ...baseMenuItems,
   ];
 
   const handleLogout = async () => {

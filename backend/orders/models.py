@@ -401,11 +401,17 @@ class StorePurchaseOrder(models.Model):
         related_name='purchase_orders',
         help_text=_('Internal link - never exposed to the vendor')
     )
+    # Empty when staff bought from a store that is not registered on NasMo;
+    # then store_name / store_phone hold what they typed.
     store = models.ForeignKey(
         'stores.Store',
         on_delete=models.PROTECT,
-        related_name='purchase_orders'
+        related_name='purchase_orders',
+        null=True,
+        blank=True,
     )
+    store_name = models.CharField(max_length=255, blank=True)
+    store_phone = models.CharField(max_length=30, blank=True)
     listing = models.ForeignKey(
         'catalog.Listing',
         on_delete=models.PROTECT,
@@ -490,6 +496,16 @@ class StorePurchaseOrder(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def supplier_name(self):
+        return self.store.name if self.store_id else (self.store_name or 'Unlisted store')
+
+    @property
+    def supplier_phone(self):
+        if self.store_id:
+            return self.store.owner.phone_number if self.store.owner_id else ''
+        return self.store_phone
 
     class Meta:
         db_table = 'store_purchase_orders'

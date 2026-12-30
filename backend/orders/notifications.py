@@ -54,6 +54,8 @@ def admin_recipients():
 
 
 def _vendor_recipients(store):
+    if store is None:
+        return []
     owner = store.owner
     if owner and owner.is_active and owner.email:
         return [owner.email]
@@ -180,7 +182,7 @@ def notify_admins_vendor_update(po, event):
     order = po.customer_order
     rows = [
         ("Purchase order", po.po_number),
-        ("Store", po.store.name),
+        ("Store", po.supplier_name),
         ("Product", f"{po.quantity}x {po.listing_title_snapshot}"),
         ("We pay", _money(po.currency, po.total_amount)),
         ("For customer", f"{order.customer_name} ({order.customer_phone})"),
@@ -195,7 +197,7 @@ def notify_admins_vendor_update(po, event):
         rows.append(("Store note", po.vendor_note))
     _send(
         admin_recipients(),
-        subject=f"{po.store.name} {verb} {po.po_number}",
+        subject=f"{po.supplier_name} {verb} {po.po_number}",
         heading=f"Store {verb} {po.po_number}",
         intro=intro,
         rows=rows,
@@ -229,12 +231,12 @@ def _po_rows(po):
 def notify_vendor_new_purchase_order(po):
     if po.price_status == "awaiting_quote":
         intro = (
-            f"{PLATFORM_BUYER_NAME} wants to book {po.store.name}. "
+            f"{PLATFORM_BUYER_NAME} wants to book {po.supplier_name}. "
             "Please send your price for this job from your Orders page."
         )
     else:
         intro = (
-            f"{PLATFORM_BUYER_NAME} wants to buy from {po.store.name}. "
+            f"{PLATFORM_BUYER_NAME} wants to buy from {po.supplier_name}. "
             "Accept the offered price or propose your own, then prepare the order "
             "and mark it as paid once you receive payment."
         )
@@ -268,7 +270,7 @@ def notify_admins_vendor_quote(po):
     order = po.customer_order
     rows = [
         ("Purchase order", po.po_number),
-        ("Store", po.store.name),
+        ("Store", po.supplier_name),
         ("Item", f"{po.quantity}x {po.listing_title_snapshot}"),
         ("Store's price", _money(po.currency, po.vendor_quote)),
     ]
@@ -282,7 +284,7 @@ def notify_admins_vendor_quote(po):
     ]
     _send(
         admin_recipients(),
-        subject=f"{po.store.name} sent a price for {po.po_number}",
+        subject=f"{po.supplier_name} sent a price for {po.po_number}",
         heading="Store sent its price",
         intro="Accept the store's price, or counter-offer with a different price.",
         rows=rows,

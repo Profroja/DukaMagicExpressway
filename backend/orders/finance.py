@@ -90,7 +90,7 @@ def finance_summary(month):
             "product": f"{order.quantity}x {order.listing.title}",
             "listing_type": order.listing.listing_type,
             "customer_name": order.customer_name,
-            "stores": sorted({po.store.name for po in order.collected_pos}),
+            "stores": sorted({po.supplier_name for po in order.collected_pos}),
             "customer_paid": str(paid),
             "agreed_price": str(order.total_amount),
             "paid_to_store": str(cost),
@@ -124,7 +124,7 @@ def finance_summary(month):
         paid_to_vendors += amount
         payment_rows.append({
             "po_number": po.po_number,
-            "store": po.store.name,
+            "store": po.supplier_name,
             "item": f"{po.quantity}x {po.listing_title_snapshot}",
             "paid_at": _iso(po.paid_at),
             "agreed": str(po.total_amount),
@@ -294,11 +294,11 @@ def dashboard_summary(month):
     ]
 
     top_stores = [
-        {"store": row["store__name"], "amount": float(row["total"]), "orders": row["n"]}
+        {"store": row["store__name"] or row["store_name"] or "Unlisted store", "amount": float(row["total"]), "orders": row["n"]}
         for row in StorePurchaseOrder.objects.filter(
             payment_status=PurchaseOrderPaymentStatus.PAID, paid_at__gte=start, paid_at__lt=end
         )
-        .values("store__name")
+        .values("store__name", "store_name")
         .annotate(total=Sum(Coalesce("amount_received", "total_amount")), n=Count("id"))
         .order_by("-total")[:5]
     ]

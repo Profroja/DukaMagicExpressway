@@ -343,10 +343,13 @@ VENDOR_TRANSITIONS = {
 
 @csrf_exempt
 def vendor_orders_view(request):
-    """List and update the purchase orders NasMo placed with this store."""
+    """Vendors only post products; NasMo staff handle every order."""
     store, error = _vendor_store(request)
     if error:
         return error
+    if request.method == "GET":
+        return JsonResponse({"orders": []})
+    return JsonResponse({"error": "Orders are handled by NasMo."}, status=403)
 
     if request.method == "GET":
         purchase_orders = (
@@ -519,9 +522,9 @@ def _reopen_customer_order_if_unsourced(order, user):
 
 def _admin_po_to_dict(po):
     payload = _vendor_po_to_dict(po)
-    payload["store"] = po.store.name
-    payload["store_id"] = str(po.store_id)
-    payload["store_phone"] = po.store.owner.phone_number if po.store.owner_id else ""
+    payload["store"] = po.supplier_name
+    payload["store_id"] = str(po.store_id) if po.store_id else ""
+    payload["store_phone"] = po.supplier_phone
     payload["listing_id"] = str(po.listing_id)
     payload["admin_note"] = po.admin_note
     payload["payment_method"] = po.payment_method
@@ -907,7 +910,14 @@ def admin_create_purchase_order_view(request, order_id):
 
         listing_id = (data.get("listing_id") or "").strip()
         store_id = (data.get("store_id") or "").strip()
-        if listing_id:
+        store_name = (data.get("store_name") or "").strip()[:255]
+        store_phone = (data.get("store_phone") or "").strip()[:30]
+        if not listing_id and not store_id and store_name:
+            # A store we know but that is not on NasMo: just its name.
+            store = None
+            listing = order.listing
+            default_price = order.unit_price
+        elif listing_id:
             try:
                 uuid.UUID(listing_id)
             except ValueError:
@@ -955,6 +965,8 @@ def admin_create_purchase_order_view(request, order_id):
             po_number=_new_po_number(),
             customer_order=order,
             store=store,
+            store_name="" if store else store_name,
+            store_phone="" if store else store_phone,
             listing=listing,
             listing_title_snapshot=listing.title,
             quantity=quantity,
