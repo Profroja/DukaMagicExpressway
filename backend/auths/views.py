@@ -20,8 +20,8 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
 from .models import EmailVerification, UserRole
-from stores.categories import CategoryError, resolve_store_categories
-from stores.models import Store
+from stores.categories import CategoryError, resolve_store_categories, root_category
+from stores.models import BOTH_ROOT, GOODS_ROOT, SERVICES_ROOT, Store, StoreStatus
 
 User = get_user_model()
 
@@ -480,8 +480,10 @@ def _admin_user_payload(user):
 
 
 def _create_staff(request):
-    """POST {"name", "phone_number", "email"?, "city", "password"?}: a staff account.
+    """POST {"name", "phone_number", "email"?, "role"?, "city", "password"?}.
 
+    role is "staff" (default, needs a city), "admin", or "vendor_owner"
+    (needs "store_name" and "sells": goods | services | both).
     The password is generated (and returned once) when left blank.
     """
     try:
@@ -493,11 +495,21 @@ def _create_staff(request):
     email = (data.get("email") or "").strip().lower() or None
     city = (data.get("city") or "").strip()[:100]
     password = data.get("password") or ""
+    role = (data.get("role") or UserRole.STAFF).strip()
+    if role not in (UserRole.STAFF, UserRole.ADMIN, UserRole.VENDOR_OWNER):
+        return JsonResponse({"error": "Choose admin, staff or vendor."}, status=400)
+    store_name = (data.get("store_name") or "").strip()[:255]
+    sells = (data.get("sells") or "goods").strip()
+    if role == UserRole.VENDOR_OWNER:
+        if not store_name:
+            return JsonResponse({"error": "Enter the vendor's store name."}, status=400)
+        if sells not in ("goods", "services", "both"):
+            return JsonResponse({"error": "Choose what the store sells."}, status=400)
     if not name or not phone:
-        return JsonResponse({"error": "Enter the staff member's name and phone number."}, status=400)
+        return JsonResponse({"error": "Enter the name and phone number."}, status=400)
     if len(phone) > 15:
         return JsonResponse({"error": "Phone number is too long."}, status=400)
-    if not city:
+    if role == UserRole.STAFF and not city:
         return JsonResponse({"error": "Choose the city this staff member handles."}, status=400)
     if User.objects.filter(phone_number=phone).exists():
         return JsonResponse({"error": "An account with this phone number already exists."}, status=409)
@@ -521,14 +533,19 @@ def _create_staff(request):
         phone_number=phone,
         password=password,
         email=email,
-        role=UserRole.STAFF,
-        city=city,
+        role=role,
+        city=city if role == UserRole.STAFF else "",
         first_name=names[0],
         last_name=names[1] if len(names) > 1 else "",
         is_active=True,
         is_verified=True,
         created_by=request.user,
     )
+    if role == UserRole.VENDOR_OWNER:
+        main = root_category(
+            {"goods": GOODS_ROOT, "services": SERVICES_ROOT, "both": BOTH_ROOT}[sells]
+        )
+        Store.objects.create(owner=user, name=store_name, category=main, status=StoreStatus.APPROVED)
     return JsonResponse(
         {"success": True, "user": _admin_user_payload(user), "password": password if generated else None},
         status=201,

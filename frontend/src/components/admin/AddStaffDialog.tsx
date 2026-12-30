@@ -29,6 +29,9 @@ export function AddStaffDialog({
   const [email, setEmail] = useState("");
   const [city, setCity] = useState("Dar es Salaam");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState<"admin" | "staff" | "vendor_owner">("staff");
+  const [storeName, setStoreName] = useState("");
+  const [sells, setSells] = useState("goods");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<{ name: string; password: string | null } | null>(null);
@@ -41,6 +44,9 @@ export function AddStaffDialog({
     setEmail("");
     setCity("Dar es Salaam");
     setPassword("");
+    setRole("staff");
+    setStoreName("");
+    setSells("goods");
     setError("");
     setResult(null);
     setCopied(false);
@@ -49,6 +55,8 @@ export function AddStaffDialog({
   const submit = async () => {
     setError("");
     if (!name.trim() || !phone.trim()) return setError("Enter the name and phone number.");
+    if (role === "vendor_owner" && !storeName.trim())
+      return setError("Enter the vendor's store name.");
     setSaving(true);
     try {
       const response = await fetch("/api/admin/users/", {
@@ -59,7 +67,10 @@ export function AddStaffDialog({
           name: name.trim(),
           phone_number: phone.trim(),
           email: email.trim(),
-          city,
+          role,
+          city: role === "staff" ? city : "",
+          store_name: role === "vendor_owner" ? storeName.trim() : "",
+          sells,
           password,
         }),
       });
@@ -82,13 +93,12 @@ export function AddStaffDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <UserPlus className="size-5 text-primary" />{" "}
-            {result ? "Staff account created" : "Add Staff"}
+            <UserPlus className="size-5 text-primary" /> {result ? "Account created" : "Add Staff"}
           </DialogTitle>
           <DialogDescription>
             {result
-              ? `${result.name} can sign in on the NasMo app (person icon at the top) to get order alerts, and at /login on the website to process orders.`
-              : "Staff get alerts for new orders in their city on the app and process them on the website."}
+              ? `${result.name} can now sign in at /login on the website.`
+              : "Admins manage everything, staff process orders in their city, vendors only post their products."}
           </DialogDescription>
         </DialogHeader>
 
@@ -146,22 +156,70 @@ export function AddStaffDialog({
                 placeholder="name@example.com"
               />
             </div>
-            <div>
-              <Label className="flex items-center gap-1">
-                <MapPin className="size-3.5 text-slate-400" /> City
-              </Label>
-              <select
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
-              >
-                {(cities.length ? cities : ["Dar es Salaam"]).map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
+            <div className="sm:col-span-2">
+              <Label>Role</Label>
+              <div className="mt-1.5 grid grid-cols-3 gap-2">
+                {(
+                  [
+                    ["admin", "Admin"],
+                    ["staff", "Staff"],
+                    ["vendor_owner", "Vendor"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setRole(value)}
+                    className={`h-10 rounded-md border text-sm font-bold transition ${role === value ? "border-primary bg-primary text-white" : "border-input bg-white text-slate-700 hover:border-primary"}`}
+                  >
+                    {label}
+                  </button>
                 ))}
-              </select>
+              </div>
             </div>
+            {role === "vendor_owner" && (
+              <>
+                <div>
+                  <Label>Store name</Label>
+                  <Input
+                    className="mt-1.5"
+                    value={storeName}
+                    onChange={(e) => setStoreName(e.target.value)}
+                    placeholder="e.g. Mama Lishe Kitchen"
+                  />
+                </div>
+                <div>
+                  <Label>Sells</Label>
+                  <select
+                    value={sells}
+                    onChange={(e) => setSells(e.target.value)}
+                    className="mt-1.5 h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+                  >
+                    <option value="goods">Goods</option>
+                    <option value="services">Services</option>
+                    <option value="both">Goods & Services</option>
+                  </select>
+                </div>
+              </>
+            )}
+            {role === "staff" && (
+              <div>
+                <Label className="flex items-center gap-1">
+                  <MapPin className="size-3.5 text-slate-400" /> City
+                </Label>
+                <select
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="mt-1.5 h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+                >
+                  {(cities.length ? cities : ["Dar es Salaam"]).map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <Label>Password (optional)</Label>
               <Input
@@ -195,7 +253,7 @@ export function AddStaffDialog({
                 disabled={saving}
                 className="bg-gradient-to-r from-primary to-orange-600"
               >
-                {saving ? "Creating..." : "Create staff account"}
+                {saving ? "Creating..." : "Create account"}
               </Button>
             </>
           )}
