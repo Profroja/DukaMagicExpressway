@@ -586,26 +586,44 @@ def _admin_order_to_dict(order):
         "delivered_at": order.delivered_at.isoformat() if order.delivered_at else None,
         "closed_at": order.closed_at.isoformat() if order.closed_at else None,
         "customer_payment": customer_payment_payload(order),
+        "handled_by": (
+            (order.handled_by.get_full_name() or order.handled_by.phone_number) if order.handled_by_id else ""
+        ),
     }
 
 
 def _can_see(user, order):
-    """Admins see every order; staff see their city's orders and ones with no city."""
+    """Admins see every order. Staff see new orders of their city (or with no
+    city) that nobody has taken yet, and the orders they process themselves."""
     if _is_admin(user):
         return True
+    if order.handled_by_id:
+        return order.handled_by_id == user.pk
     city = (getattr(user, "city", "") or "").strip().lower()
     return not city or not order.city or order.city.lower() == city
 
 
 def _visible_orders(user, queryset):
-    city = (getattr(user, "city", "") or "").strip()
-    if _is_admin(user) or not city:
+    if _is_admin(user):
         return queryset
-    return queryset.filter(Q(city__iexact=city) | Q(city=""))
+    mine = Q(handled_by=user)
+    open_ = Q(handled_by__isnull=True)
+    city = (getattr(user, "city", "") or "").strip()
+    if city:
+        open_ &= Q(city__iexact=city) | Q(city="")
+    return queryset.filter(mine | open_)
+
+
+def _claim(order, user, update_fields=None):
+    """The first staff member to work on an order becomes its handler."""
+    if order.handled_by_id is None and not _is_admin(user):
+        order.handled_by = user
+        if update_fields is not None:
+            update_fields.append("handled_by")
 
 
 def _admin_order_queryset():
-    return QuickOrder.objects.select_related("store", "listing").prefetch_related(
+    return QuickOrder.objects.select_related("store", "listing", "handled_by").prefetch_related(
         "listing__images",
         "purchase_orders__store__owner",
         "purchase_orders__listing__images",
@@ -770,6 +788,7 @@ def admin_order_detail_view(request, order_id):
                     update_fields.append("delivered_at")
 
             order.updated_by = request.user
+            _claim(order, request.user, update_fields)
             order.save(update_fields=update_fields)
 
         order = _admin_order_queryset().get(pk=order.pk)
@@ -983,7 +1002,9 @@ def admin_create_purchase_order_view(request, order_id):
 
         order.status = QuickOrderStatus.SOURCING
         order.updated_by = request.user
-        order.save(update_fields=["status", "updated_by", "updated_at"])
+        fields = ["status", "updated_by", "updated_at"]
+        _claim(order, request.user, fields)
+        order.save(update_fields=fields)
 
     order = _admin_order_queryset().get(pk=order.pk)
     return JsonResponse(

@@ -79,6 +79,7 @@ type PurchaseOrder = {
 };
 
 type AdminOrder = {
+  handled_by?: string;
   id: string;
   product_title: string;
   product_image: string;
@@ -289,6 +290,17 @@ function AdminOrdersPage() {
   const [sourcingOrder, setSourcingOrder] = useState<AdminOrder | null>(null);
   // The order open in the Process view (the list is hidden meanwhile).
   const [processingId, setProcessingId] = useState<string | null>(null);
+
+  // Only admins may delete orders; staff just process them.
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    fetch("/api/me/", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) =>
+        setIsAdmin(data?.role === "admin" || Boolean(data?.is_staff || data?.is_superuser)),
+      )
+      .catch(() => {});
+  }, []);
 
   const loadOrders = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -659,14 +671,16 @@ function AdminOrdersPage() {
             Cancel order
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => deleteOrder(order)}
-          disabled={busy}
-          className="ml-auto inline-flex items-center gap-1 font-bold text-slate-400 hover:text-red-600"
-        >
-          <Trash2 className="size-3.5" /> Delete
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => deleteOrder(order)}
+            disabled={busy}
+            className="ml-auto inline-flex items-center gap-1 font-bold text-slate-400 hover:text-red-600"
+          >
+            <Trash2 className="size-3.5" /> Delete
+          </button>
+        )}
       </div>
     );
 
@@ -1146,6 +1160,11 @@ function AdminOrdersPage() {
                       </td>
                       <td className="py-3 pr-3">
                         <p className="font-semibold text-slate-800">{order.customer_name}</p>
+                        {isAdmin && order.handled_by && (
+                          <p className="text-[11px] font-bold text-teal-700">
+                            Processing: {order.handled_by}
+                          </p>
+                        )}
                         <a
                           href={`tel:${order.customer_phone}`}
                           className="mt-0.5 flex items-center gap-1 text-xs font-bold text-primary hover:underline"
@@ -1334,16 +1353,18 @@ function AdminOrdersPage() {
                           >
                             Process <ChevronRight className="size-4" />
                           </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="border-slate-200 text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                            disabled={busyId === order.id}
-                            onClick={() => deleteOrder(order)}
-                            title="Delete order"
-                          >
-                            <Trash2 className="size-4" />
-                          </Button>
+                          {isAdmin && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="border-slate-200 text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                              disabled={busyId === order.id}
+                              onClick={() => deleteOrder(order)}
+                              title="Delete order"
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>

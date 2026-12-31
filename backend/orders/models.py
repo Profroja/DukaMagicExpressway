@@ -329,6 +329,14 @@ class QuickOrder(models.Model):
         blank=True,
         related_name='updated_quick_orders'
     )
+    # The staff member processing this order; other staff no longer see it.
+    handled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='handled_orders'
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
