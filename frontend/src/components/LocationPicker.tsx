@@ -201,9 +201,17 @@ export function LocationPicker({
       >
         <div ref={ref} className="absolute inset-0" />
         {locating && (
-          <div className="absolute bottom-3 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white/95 px-4 py-2 text-xs font-black text-navy shadow-lg">
-            <Loader2 className="size-4 animate-spin text-primary" />
-            {locatingLabel}
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-white/30 backdrop-blur-[3px]">
+            <div className="relative grid size-28 place-items-center">
+              <span className="absolute inset-0 animate-ping rounded-full bg-primary/30" />
+              <span className="absolute inset-4 animate-ping rounded-full bg-primary/40 [animation-delay:400ms]" />
+              <span className="absolute inset-9 rounded-full bg-primary/20" />
+              <MapPin className="relative size-10 animate-bounce fill-primary text-white drop-shadow-lg" />
+            </div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-xs font-black text-navy shadow-lg">
+              <Loader2 className="size-4 animate-spin text-primary" />
+              {locatingLabel}
+            </span>
           </div>
         )}
       </div>

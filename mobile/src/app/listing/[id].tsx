@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { LocatingRadar } from "@/components/LocatingRadar";
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { Button, EmptyState, ErrorState, PriceText } from "@/components/ui";
 import { Colors, Radius, Shadow } from "@/constants/theme";
@@ -404,10 +405,18 @@ export default function ListingScreen() {
                 </View>
               )}
               {locating && (
-                <View style={styles.mapBusy}>
-                  <ActivityIndicator color="#FFFFFF" size="large" />
-                  <Text style={styles.mapBusyText}>{t("locating")}</Text>
-                </View>
+                <>
+                  {/* Blurred map behind the radar while we search. */}
+                  <Image
+                    source={{
+                      uri: `${API_URL}/api/delivery/map/?lat=${(coords?.latitude ?? -6.8161).toFixed(6)}&lng=${(coords?.longitude ?? 39.289).toFixed(6)}`,
+                    }}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="cover"
+                    blurRadius={12}
+                  />
+                  <LocatingRadar label={t("locating")} />
+                </>
               )}
             </View>
             {coords && !locating && (
