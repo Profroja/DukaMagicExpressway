@@ -996,6 +996,10 @@ def admin_create_purchase_order_view(request, order_id):
         if unit_price <= 0:
             return JsonResponse({"error": "Enter the price you are paying the store."}, status=400)
 
+        method = (data.get("payment_method") or "").strip()
+        if method and method not in StorePaymentMethod.values:
+            return JsonResponse({"error": "Choose how the store was paid."}, status=400)
+
         po = StorePurchaseOrder.objects.create(
             po_number=_new_po_number(),
             customer_order=order,
@@ -1015,6 +1019,16 @@ def admin_create_purchase_order_view(request, order_id):
             created_by=request.user,
             updated_by=request.user,
         )
+        # Bought and paid in one step: record how the store was paid.
+        if method:
+            po.payment_status = PurchaseOrderPaymentStatus.PAID
+            po.amount_received = po.total_amount
+            po.payment_method = method
+            po.paid_at = timezone.now()
+            po.paid_by = request.user
+            po.save(update_fields=[
+                "payment_status", "amount_received", "payment_method", "paid_at", "paid_by", "updated_at",
+            ])
 
         order.status = QuickOrderStatus.SOURCING
         order.updated_by = request.user

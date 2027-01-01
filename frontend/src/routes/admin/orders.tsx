@@ -620,7 +620,7 @@ function AdminOrdersPage() {
           ? "Choose the provider who will do the job, at the price you agreed with them."
           : "Choose the store you are buying from, at the price you agreed with them.";
       case 2:
-        return "Pay the store, then record the payment here.";
+        return "Record how the store was paid for this older purchase.";
       case 3:
         return booking
           ? "Confirm the provider has started the job."
@@ -1411,6 +1411,7 @@ function SourcingDialog({
   const [storeMatches, setStoreMatches] = useState<KnownStore[]>([]);
   const [storeSearching, setStoreSearching] = useState(false);
   const [unlistedPhone, setUnlistedPhone] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
   const isBooking = order?.listing_type === "service";
 
   useEffect(() => {
@@ -1418,6 +1419,7 @@ function SourcingDialog({
     setStoreQuery("");
     setStoreMatches([]);
     setUnlistedPhone("");
+    setPaymentMethod("");
     setSelected(null);
     setQuantity(order.quantity);
     setUnitPrice("");
@@ -1551,6 +1553,7 @@ function SourcingDialog({
               : { store_name: selected.store, store_phone: unlistedPhone.trim() }),
           quantity,
           admin_note: note,
+          payment_method: paymentMethod,
           ...(askQuote ? { request_quote: true } : { unit_price: price }),
         }),
       });
@@ -1561,7 +1564,9 @@ function SourcingDialog({
       }
       Swal.fire({
         title: isBooking ? "Provider booked" : "Purchase recorded",
-        text: `Next: pay ${selected.store} and record the payment.`,
+        text: isBooking
+          ? "Next: confirm the provider has started."
+          : `Next: collect the items from ${selected.store}.`,
         icon: "success",
         timer: 2200,
         showConfirmButton: false,
@@ -1617,6 +1622,8 @@ function SourcingDialog({
             cost={cost}
             margin={margin}
             submitting={submitting}
+            paymentMethod={paymentMethod}
+            setPaymentMethod={setPaymentMethod}
             onBack={() => setSelected(null)}
             onSubmit={submit}
           />
@@ -1733,9 +1740,13 @@ function PurchaseDetails({
   cost,
   margin,
   submitting,
+  paymentMethod,
+  setPaymentMethod,
   onBack,
   onSubmit,
 }: {
+  paymentMethod: string;
+  setPaymentMethod: (value: string) => void;
   order: AdminOrder;
   selected: SourcingOption;
   quantity: number;
@@ -1825,6 +1836,23 @@ function PurchaseDetails({
           </label>
         }
       </div>
+      <div>
+        <p className="text-xs font-bold text-slate-600">
+          How did you pay the {isBooking ? "provider" : "store"}?
+        </p>
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          {STORE_PAYMENT_METHODS.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setPaymentMethod(value)}
+              className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${paymentMethod === value ? "border-primary bg-primary text-white" : "border-slate-200 bg-white text-slate-700 hover:border-primary"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
       <label className="block text-xs font-bold text-slate-600">
         Internal note (only you see this)
         <Input
@@ -1838,7 +1866,7 @@ function PurchaseDetails({
       {!askQuote && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-4 py-3 text-sm">
           <span className="text-slate-600">
-            Cost <b className="text-slate-900">{money(selected.currency, cost)}</b>
+            Paid to store <b className="text-slate-900">{money(selected.currency, cost)}</b>
           </span>
           {order.price_on_request ? (
             <span className="text-amber-600">Set the customer's price to see your margin</span>
@@ -1856,11 +1884,11 @@ function PurchaseDetails({
         </Button>
         <Button
           onClick={onSubmit}
-          disabled={submitting || (!askQuote && !(Number(unitPrice) > 0))}
+          disabled={submitting || !paymentMethod || (!askQuote && !(Number(unitPrice) > 0))}
           className="h-11 flex-1 bg-gradient-to-r from-primary to-orange-600 font-bold text-white"
         >
           <ShoppingCart className="size-4" />
-          {submitting ? "Saving..." : `${isBooking ? "Book" : "Buy from"} ${selected.store}`}
+          {submitting ? "Saving..." : `${isBooking ? "Book & pay" : "Buy & pay"} ${selected.store}`}
         </Button>
       </div>
     </div>
@@ -1868,6 +1896,8 @@ function PurchaseDetails({
 }
 
 const STEPS = ["Confirm payment", "Store", "Pay store", "Pick up", "Deliver", "Closed"] as const;
+/** Step 2 (pay store) now happens inside the Store step, so it is not shown. */
+const SHOWN_STEPS = [0, 1, 3, 4, 5];
 
 /** Index of the step to do now (6 = all done). */
 function currentStep(order: AdminOrder) {
@@ -1894,12 +1924,15 @@ function currentStep(order: AdminOrder) {
 
 /** Confirm → Store → Payment → Pick up → Deliver → Close. */
 function OrderStepper({ order }: { order: AdminOrder }) {
-  const step = currentStep(order);
+  const rawStep = currentStep(order);
   const cancelled = order.status === "cancelled";
   const booking = order.listing_type === "service";
-  const labels = booking
+  const allLabels = booking
     ? ["Confirm payment", "Provider", "Pay provider", "Started", "Job done", "Closed"]
     : [...STEPS];
+  const labels = SHOWN_STEPS.map((i) => allLabels[i] as string);
+  // Position in the shown steps; an older unpaid purchase stays on "Store".
+  const step = rawStep >= 6 ? labels.length : SHOWN_STEPS.findIndex((i) => i >= rawStep);
   return (
     <div className="mb-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white px-4 py-5 sm:px-6">
       <ol className="flex min-w-[560px] items-start">
