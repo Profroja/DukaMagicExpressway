@@ -662,62 +662,62 @@ function AdminOrdersPage() {
     const po = activePurchaseOrder(order);
     const step = currentStep(order);
     const booking = order.listing_type === "service";
+    // Secondary actions, on the same line as the step's main button.
     const footer = (
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-orange-100 pt-4 text-xs">
+      <>
         {po && po.payment_status !== "paid" && (
           <>
-            <button
-              type="button"
-              onClick={() => editPrice(order, po)}
+            <Button variant="outline" disabled={busy} onClick={() => editPrice(order, po)}>
+              Change price
+            </Button>
+            <Button
+              variant="outline"
               disabled={busy}
-              className="font-bold text-primary hover:underline"
-            >
-              Change price paid to store
-            </button>
-            <span className="text-slate-300">·</span>
-            <button
-              type="button"
               onClick={() => cancelPurchaseOrder(order, po)}
-              disabled={busy}
-              className="font-bold text-amber-700 hover:underline"
             >
               Choose another store
-            </button>
-            <span className="text-slate-300">·</span>
+            </Button>
           </>
         )}
         {!["delivered", "closed", "cancelled"].includes(order.status) && (
-          <button
-            type="button"
-            onClick={() => cancelOrder(order)}
+          <Button
+            variant="outline"
             disabled={busy}
-            className="font-bold text-red-600 hover:underline"
+            onClick={() => cancelOrder(order)}
+            className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
           >
-            Cancel order
-          </button>
+            <XCircle className="size-4" /> Cancel order
+          </Button>
         )}
         {isAdmin && (
-          <button
-            type="button"
-            onClick={() => deleteOrder(order)}
+          <Button
+            variant="outline"
             disabled={busy}
-            className="ml-auto inline-flex items-center gap-1 font-bold text-slate-400 hover:text-red-600"
+            onClick={() => deleteOrder(order)}
+            className="text-slate-500 hover:text-red-600"
           >
-            <Trash2 className="size-3.5" /> Delete
-          </button>
+            <Trash2 className="size-4" /> Delete
+          </Button>
         )}
+      </>
+    );
+    const row = (main: React.ReactNode) => (
+      <div className="flex flex-wrap items-center gap-2">
+        {main}
+        {footer}
       </div>
     );
 
-    if (order.status === "cancelled") return footer;
+    if (order.status === "cancelled") return row(null);
 
-    const big = "h-11 px-5 text-sm font-bold";
+    const big = "bg-primary text-white hover:bg-orange-600";
     let body: React.ReactNode = null;
     if (step === 0) {
       body = (
         <ConfirmPaymentForm
           order={order}
           busy={busy}
+          actions={footer}
           onCalled={() => setStatus(order, "contacted")}
           onConfirm={(amount) =>
             send(order.id, `/api/admin/orders/${order.id}/`, "PATCH", {
@@ -729,11 +729,7 @@ function AdminOrdersPage() {
       );
     } else if (step === 1) {
       body = (
-        <Button
-          className={`${big} bg-gradient-to-r from-primary to-orange-600 text-white`}
-          disabled={busy}
-          onClick={() => setSourcingOrder(order)}
-        >
+        <Button className={big} disabled={busy} onClick={() => setSourcingOrder(order)}>
           <StoreIcon className="size-4" /> {booking ? "Choose provider" : "Choose store & buy"}
         </Button>
       );
@@ -742,6 +738,7 @@ function AdminOrdersPage() {
         <StorePaymentForm
           po={po}
           busy={busy}
+          actions={footer}
           onSubmit={(payment) =>
             send(order.id, `/api/admin/purchase-orders/${po.id}/`, "PATCH", { payment })
           }
@@ -749,32 +746,20 @@ function AdminOrdersPage() {
       );
     } else if (step === 3 && po) {
       body = (
-        <Button
-          className={`${big} bg-emerald-600 text-white hover:bg-emerald-700`}
-          disabled={busy}
-          onClick={() => markPickedUp(order, po)}
-        >
+        <Button className={big} disabled={busy} onClick={() => markPickedUp(order, po)}>
           <Truck className="size-4" />{" "}
           {booking ? "Job done" : `Picked up from ${po.store} & delivered`}
         </Button>
       );
     } else if (step === 4) {
       body = (
-        <Button
-          className={`${big} bg-emerald-600 text-white hover:bg-emerald-700`}
-          disabled={busy}
-          onClick={() => markDelivered(order)}
-        >
+        <Button className={big} disabled={busy} onClick={() => markDelivered(order)}>
           <Truck className="size-4" /> {booking ? "Job done" : "Delivered to customer"}
         </Button>
       );
     } else if (step === 5) {
       body = (
-        <Button
-          className={`${big} bg-emerald-600 text-white hover:bg-emerald-700`}
-          disabled={busy}
-          onClick={() => closeOrder(order)}
-        >
+        <Button className={big} disabled={busy} onClick={() => closeOrder(order)}>
           <Receipt className="size-4" /> Record payment & close
         </Button>
       );
@@ -786,12 +771,8 @@ function AdminOrdersPage() {
         </p>
       );
     }
-    return (
-      <>
-        {body}
-        {footer}
-      </>
-    );
+    // Forms (steps 0 and 2) place the actions in their own button row.
+    return step === 0 || (step === 2 && po) ? body : row(body);
   };
 
   const processingOrder = orders.find((o) => o.id === processingId);
@@ -2049,7 +2030,9 @@ function ConfirmPaymentForm({
   busy,
   onCalled,
   onConfirm,
+  actions,
 }: {
+  actions?: React.ReactNode;
   order: AdminOrder;
   busy: boolean;
   onCalled: () => void;
@@ -2111,8 +2094,8 @@ function ConfirmPaymentForm({
         </table>
       </div>
 
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="min-w-[220px] flex-1">
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="w-full max-w-xs">
           <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Amount received ({order.currency})
           </span>
@@ -2121,7 +2104,7 @@ function ConfirmPaymentForm({
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
             placeholder="e.g. 25000"
-            className="mt-1.5 h-11 text-base font-black"
+            className="mt-1.5 font-bold"
           />
         </label>
         {order.status === "new" && (
@@ -2135,12 +2118,13 @@ function ConfirmPaymentForm({
           </Button>
         )}
         <Button
-          className="h-11 bg-gradient-to-r from-primary to-orange-600 px-5 text-sm font-bold text-white"
+          className="bg-primary text-white hover:bg-orange-600"
           disabled={busy || !(Number(amount) > 0)}
           onClick={() => onConfirm(amount)}
         >
           <CheckCircle2 className="size-4" /> Confirm payment
         </Button>
+        {actions}
       </div>
       {differs && (
         <p className="text-xs font-bold text-amber-600">
@@ -2167,7 +2151,9 @@ function StorePaymentForm({
   po,
   busy,
   onSubmit,
+  actions,
 }: {
+  actions?: React.ReactNode;
   po: PurchaseOrder;
   busy: boolean;
   onSubmit: (payment: { amount: string; method: string; reference: string }) => void;
@@ -2225,13 +2211,16 @@ function StorePaymentForm({
           />
         </label>
       </div>
-      <Button
-        className="h-11 bg-gradient-to-r from-primary to-orange-600 px-5 text-sm font-bold text-white"
-        disabled={busy || !(Number(amount) > 0)}
-        onClick={() => onSubmit({ amount, method, reference })}
-      >
-        <CheckCircle2 className="size-4" /> Store paid — record payment
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          className="bg-primary text-white hover:bg-orange-600"
+          disabled={busy || !(Number(amount) > 0)}
+          onClick={() => onSubmit({ amount, method, reference })}
+        >
+          <CheckCircle2 className="size-4" /> Store paid — record payment
+        </Button>
+        {actions}
+      </div>
     </div>
   );
 }
