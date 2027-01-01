@@ -74,6 +74,7 @@ export default function ListingScreen() {
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
+  const [placeQuery, setPlaceQuery] = useState("");
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
   const [mapFailed, setMapFailed] = useState(false);
   // Lipa numbers: customers pay first, then tap "Nimeshalipia" to send the order.
@@ -158,21 +159,47 @@ export default function ListingScreen() {
         return;
       }
       const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-      const point = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+      await applyPoint({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+    } catch {
+      setLocationError(t("locationFailed"));
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  // Search a place by name (Tanzania) when GPS is off or the customer is elsewhere.
+  const searchPlace = async () => {
+    const term = placeQuery.trim();
+    if (term.length < 3) return;
+    setLocationError("");
+    setLocating(true);
+    try {
+      const [hit] = await Location.geocodeAsync(`${term}, Tanzania`);
+      if (!hit) {
+        setLocationError(t("placeNotFound"));
+        return;
+      }
+      await applyPoint({ latitude: hit.latitude, longitude: hit.longitude }, term);
+    } catch {
+      setLocationError(t("placeNotFound"));
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const applyPoint = async (point: { latitude: number; longitude: number }, label?: string) => {
+    {
       setCoords(point);
       setMapFailed(false);
       const [place] = await Location.reverseGeocodeAsync(point).catch(() => []);
-      if (place && !address.trim()) {
+      if (label && !address.trim()) setAddress(label.slice(0, 255));
+      else if (place && !address.trim()) {
         const label = [place.district || place.street || place.name, place.city || place.region]
           .filter(Boolean)
           .join(", ");
         if (label) setAddress(label.slice(0, 255));
       }
       if (!isService) setQuote(await fetchDeliveryQuote(point.latitude, point.longitude).catch(() => null));
-    } catch {
-      setLocationError(t("locationFailed"));
-    } finally {
-      setLocating(false);
     }
   };
 
@@ -336,7 +363,25 @@ export default function ListingScreen() {
             <Text style={styles.stepTitle}>{isService ? t("whereCome") : t("whereDeliver")}</Text>
             <Text style={styles.formHint}>{t("locationHint")}</Text>
 
-            {/* Big map of the shared spot (served by our backend), or a big share button. */}
+            <View style={[styles.inputWrap, { marginBottom: 10 }]}>
+              <Ionicons name="search" size={18} color={Colors.textFaint} />
+              <TextInput
+                value={placeQuery}
+                onChangeText={setPlaceQuery}
+                placeholder={t("searchPlace")}
+                placeholderTextColor={Colors.textFaint}
+                style={styles.input}
+                returnKeyType="search"
+                onSubmitEditing={searchPlace}
+              />
+              {placeQuery.trim().length >= 3 && (
+                <Pressable onPress={searchPlace} hitSlop={8} accessibilityRole="button">
+                  <Ionicons name="arrow-forward-circle" size={26} color={Colors.primary} />
+                </Pressable>
+              )}
+            </View>
+
+            {/* Map of the spot (served by our backend); found automatically. */}
             <View style={styles.mapCard}>
               {coords && !mapFailed ? (
                 <Image
@@ -364,17 +409,6 @@ export default function ListingScreen() {
                   <Text style={styles.mapBusyText}>{t("locating")}</Text>
                 </View>
               )}
-              <Pressable
-                onPress={shareLocation}
-                disabled={locating}
-                style={[styles.mapButton, coords && styles.mapButtonSecondary]}
-                accessibilityRole="button"
-              >
-                <Ionicons name="navigate" size={16} color={coords ? Colors.primary : "#FFFFFF"} />
-                <Text style={[styles.mapButtonText, coords && { color: Colors.primary }]}>
-                  {coords ? t("updateLocation") : t("shareLocation")}
-                </Text>
-              </Pressable>
             </View>
             {coords && !locating && (
               <Text style={styles.locationMeta}>
