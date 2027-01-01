@@ -60,7 +60,7 @@ function AdminLayout() {
     } catch {
       // ignore network errors; still redirect
     }
-    navigate({ to: "/login" });
+    window.location.replace("/login");
   };
 
   useEffect(() => {
@@ -70,13 +70,13 @@ function AdminLayout() {
         const isAdmin = data?.role === "admin" || data?.is_staff || data?.is_superuser;
         if (!data || !(isAdmin || data.role === "staff")) {
           // Not signed in, or not admin/staff: nothing here for them.
-          navigate({ to: "/login" });
+          window.location.replace("/login");
           return;
         }
         if (data.name) setAdminName(data.name);
         setRole(isAdmin ? "admin" : "staff");
       })
-      .catch(() => navigate({ to: "/login" }));
+      .catch(() => window.location.replace("/login"));
   }, [navigate]);
 
   // Staff work on orders only.
