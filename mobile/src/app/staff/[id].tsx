@@ -2,24 +2,25 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { StaffProcess } from "@/components/StaffProcess";
 import { StaffStatusBadge } from "@/components/StaffStatusBadge";
 import { Button, EmptyState } from "@/components/ui";
 import { Colors, Radius } from "@/constants/theme";
-import { API_URL, mediaUrl } from "@/lib/api";
+import { mediaUrl } from "@/lib/api";
 import { formatMoney } from "@/lib/catalog";
 import { useLanguage } from "@/lib/i18n";
 import { checkStaffOrders } from "@/lib/notifications";
 import { useStaff } from "@/lib/staff";
 
-/** One order: call the customer, open the location, then process it on the website. */
+/** One order: call the customer, open the location and process it. */
 export default function StaffOrderScreen() {
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { orders, setOrders } = useStaff();
+  const { session, orders, setOrders } = useStaff();
   const order = orders.find((o) => o.id === id);
   const [loading, setLoading] = useState(!order);
 
@@ -124,19 +125,18 @@ export default function StaffOrderScreen() {
           </View>
         </View>
 
-        {/* Process */}
-        <View style={[styles.card, styles.processCard]}>
-          <Ionicons name="information-circle" size={20} color={Colors.primary} />
-          <Text style={styles.processText}>{t("processHint")}</Text>
-        </View>
-        <Pressable
-          onPress={() => Linking.openURL(`${API_URL}/admin/orders`)}
-          style={({ pressed }) => [styles.webButton, pressed && { opacity: 0.85 }]}
-        >
-          <Ionicons name="desktop-outline" size={18} color="#FFFFFF" />
-          <Text style={styles.webButtonText}>{t("processOnWeb")}</Text>
-          <Ionicons name="open-outline" size={16} color="#FFFFFF" />
-        </Pressable>
+        {/* Process: the same steps as on the website. */}
+        {session && (
+          <StaffProcess
+            token={session.token}
+            orderId={order.id}
+            onChanged={() => {
+              checkStaffOrders()
+                .then((list) => list && setOrders(list))
+                .catch(() => {});
+            }}
+          />
+        )}
       </ScrollView>
     </View>
   );

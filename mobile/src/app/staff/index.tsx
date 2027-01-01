@@ -130,6 +130,17 @@ export default function StaffOrdersScreen() {
           <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.7)" />
         </Pressable>
 
+        <View style={styles.shortcuts}>
+          <Pressable onPress={() => router.push("/staff/stores")} style={styles.shortcut} accessibilityRole="button">
+            <Ionicons name="storefront" size={16} color="#FFFFFF" />
+            <Text style={styles.shortcutText}>{language === "sw" ? "Maduka" : "Stores"}</Text>
+          </Pressable>
+          <Pressable onPress={() => router.push("/staff/products")} style={styles.shortcut} accessibilityRole="button">
+            <Ionicons name="cube" size={16} color="#FFFFFF" />
+            <Text style={styles.shortcutText}>{language === "sw" ? "Bidhaa" : "Products"}</Text>
+          </Pressable>
+        </View>
+
         <Text style={styles.title}>{t("staffOrders")}</Text>
         <View style={styles.filters}>
           {(["new", "active", "all"] as const).map((key) => (
@@ -246,6 +257,20 @@ function OrderRow({ order }: { order: StaffOrder }) {
 }
 
 const styles = StyleSheet.create({
+  shortcuts: { flexDirection: "row", gap: 10, marginTop: 12 },
+  shortcut: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
+  },
+  shortcutText: { color: "#FFFFFF", fontSize: 14, fontWeight: "900" },
   header: {
     backgroundColor: Colors.navy,
     paddingHorizontal: 16,
