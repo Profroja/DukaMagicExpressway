@@ -261,3 +261,62 @@ def admin_delivery_view(request):
         )
 
     return JsonResponse(_settings_payload())
+
+
+PLACES_SEARCH_URL = "https://places.googleapis.com/v1/places:searchText"
+
+
+def place_search_view(request):
+    """Public: GET ?q= -> {"places": [{"name", "address", "lat", "lng"}]}.
+
+    Finds buildings, businesses and areas by name in Tanzania (Google Places),
+    so customers can type e.g. "Eastern City Apartments Dodoma". The Google
+    key stays on the server.
+    """
+    if request.method != "GET":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+    q = (request.GET.get("q") or "").strip()[:120]
+    key = getattr(settings, "GOOGLE_MAPS_API_KEY", "")
+    if len(q) < 3 or not key:
+        return JsonResponse({"places": []})
+    body = json.dumps({
+        "textQuery": q,
+        "regionCode": "TZ",
+        "pageSize": 6,
+        "locationRestriction": {
+            "rectangle": {
+                "low": {"latitude": -11.8, "longitude": 29.3},
+                "high": {"latitude": -0.9, "longitude": 40.5},
+            }
+        },
+    }).encode()
+    req = urllib.request.Request(
+        PLACES_SEARCH_URL,
+        data=body,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": key,
+            "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.location",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as response:
+            data = json.loads(response.read() or b"{}")
+    except Exception:
+        logger.warning("Google Places search failed", exc_info=True)
+        return JsonResponse({"places": []}, status=502)
+    places = []
+    for p in data.get("places", []):
+        loc = p.get("location") or {}
+        if "latitude" not in loc:
+            continue
+        places.append({
+            "name": (p.get("displayName") or {}).get("text", ""),
+            "address": p.get("formattedAddress", ""),
+            "lat": loc["latitude"],
+            "lng": loc["longitude"],
+        })
+    result = JsonResponse({"places": places})
+    result["Cache-Control"] = "public, max-age=3600"
+    return result

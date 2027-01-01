@@ -50,6 +50,8 @@ const PROVIDER: Record<string, { bg: string; text: string; short: string }> = {
   other: { bg: "#475569", text: "#FFFFFF", short: "Pay" },
 };
 
+type PlaceResult = { name: string; address: string; lat: number; lng: number };
+
 export default function ListingScreen() {
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
@@ -76,6 +78,8 @@ export default function ListingScreen() {
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
   const [placeQuery, setPlaceQuery] = useState("");
+  const [placeResults, setPlaceResults] = useState<PlaceResult[]>([]);
+  const [searchingPlace, setSearchingPlace] = useState(false);
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
   const [mapFailed, setMapFailed] = useState(false);
   // Lipa numbers: customers pay first, then tap "Nimeshalipia" to send the order.
@@ -168,24 +172,36 @@ export default function ListingScreen() {
     }
   };
 
-  // Search a place by name (Tanzania) when GPS is off or the customer is elsewhere.
+  // Search buildings, businesses and areas by name (Google Places via our server).
   const searchPlace = async () => {
     const term = placeQuery.trim();
     if (term.length < 3) return;
     setLocationError("");
-    setLocating(true);
+    setPlaceResults([]);
+    setSearchingPlace(true);
     try {
-      const [hit] = await Location.geocodeAsync(`${term}, Tanzania`);
-      if (!hit) {
-        setLocationError(t("placeNotFound"));
-        return;
+      const response = await fetch(`${API_URL}/api/places/search/?q=${encodeURIComponent(term)}`);
+      const data = response.ok ? await response.json() : { places: [] };
+      let found: PlaceResult[] = data.places || [];
+      if (!found.length) {
+        const [hit] = await Location.geocodeAsync(`${term}, Tanzania`).catch(() => []);
+        if (hit) found = [{ name: term, address: "", lat: hit.latitude, lng: hit.longitude }];
       }
-      await applyPoint({ latitude: hit.latitude, longitude: hit.longitude }, term);
+      if (!found.length) setLocationError(t("placeNotFound"));
+      else if (found.length === 1) await choosePlace(found[0]);
+      else setPlaceResults(found);
     } catch {
       setLocationError(t("placeNotFound"));
     } finally {
-      setLocating(false);
+      setSearchingPlace(false);
     }
+  };
+
+  const choosePlace = async (place: PlaceResult) => {
+    setPlaceResults([]);
+    const label = [place.name, place.address].filter(Boolean).join(", ");
+    setPlaceQuery(label);
+    await applyPoint({ latitude: place.lat, longitude: place.lng }, label);
   };
 
   const applyPoint = async (point: { latitude: number; longitude: number }, label?: string) => {
@@ -375,12 +391,38 @@ export default function ListingScreen() {
                 returnKeyType="search"
                 onSubmitEditing={searchPlace}
               />
-              {placeQuery.trim().length >= 3 && (
+              {searchingPlace ? (
+                <ActivityIndicator color={Colors.primary} />
+              ) : placeQuery.trim().length >= 3 ? (
                 <Pressable onPress={searchPlace} hitSlop={8} accessibilityRole="button">
                   <Ionicons name="arrow-forward-circle" size={26} color={Colors.primary} />
                 </Pressable>
-              )}
+              ) : null}
             </View>
+            {placeResults.length > 0 && (
+              <View style={styles.placeList}>
+                {placeResults.map((place) => (
+                  <Pressable
+                    key={`${place.lat},${place.lng}`}
+                    onPress={() => choosePlace(place)}
+                    style={styles.placeRow}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="location" size={18} color={Colors.primary} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.placeName} numberOfLines={1}>
+                        {place.name}
+                      </Text>
+                      {!!place.address && (
+                        <Text style={styles.placeAddress} numberOfLines={1}>
+                          {place.address}
+                        </Text>
+                      )}
+                    </View>
+                  </Pressable>
+                ))}
+              </View>
+            )}
 
             {/* Map of the spot (served by our backend); found automatically. */}
             <View style={styles.mapCard}>
@@ -936,6 +978,26 @@ const styles = StyleSheet.create({
   },
   mapEmpty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, paddingBottom: 48 },
   mapEmptyText: { textAlign: "center", fontSize: 12, color: Colors.textMuted, fontWeight: "600" },
+  placeList: {
+    marginTop: -4,
+    marginBottom: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    backgroundColor: "#FFFFFF",
+    overflow: "hidden",
+  },
+  placeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+  placeName: { fontSize: 14, fontWeight: "800", color: Colors.navy },
+  placeAddress: { fontSize: 12, color: Colors.textMuted },
   mapBusy: {
     position: "absolute",
     top: 0,

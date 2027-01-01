@@ -135,19 +135,33 @@ export function LocationPicker({
     const timer = window.setTimeout(async () => {
       setSearching(true);
       try {
-        await loadGoogleMaps();
-        const { results } = await new google.maps.Geocoder().geocode({
-          address: term,
-          region: "tz",
-          componentRestrictions: { country: "TZ" },
-        });
-        if (cancelled) return;
-        setPlaces(
-          results.slice(0, 5).map((r) => ({
+        // Buildings, businesses and areas by name (Google Places via our server).
+        const response = await fetch(`/api/places/search/?q=${encodeURIComponent(term)}`);
+        const data = response.ok ? await response.json() : { places: [] };
+        let found: Place[] = (data.places || []).map(
+          (p: { name: string; address: string; lat: number; lng: number }) => ({
+            label:
+              p.name && !p.address.startsWith(p.name)
+                ? `${p.name}, ${p.address}`
+                : p.address || p.name,
+            point: { lat: p.lat, lng: p.lng },
+          }),
+        );
+        // Fall back to plain address lookup.
+        if (!found.length) {
+          await loadGoogleMaps();
+          const { results } = await new google.maps.Geocoder().geocode({
+            address: term,
+            region: "tz",
+            componentRestrictions: { country: "TZ" },
+          });
+          found = results.slice(0, 5).map((r) => ({
             label: r.formatted_address,
             point: { lat: r.geometry.location.lat(), lng: r.geometry.location.lng() },
-          })),
-        );
+          }));
+        }
+        if (cancelled) return;
+        setPlaces(found);
       } catch {
         if (!cancelled) setPlaces([]);
       } finally {

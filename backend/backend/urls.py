@@ -48,6 +48,7 @@ urlpatterns = [
     path('api/food/<uuid:store_id>/', catalog_food.public_restaurant_view),
     path('api/delivery/quote/', orders_delivery.delivery_quote_view),
     path('api/delivery/map/', orders_delivery.delivery_map_view),
+    path('api/places/search/', orders_delivery.place_search_view),
     path('api/orders/quick/', orders_views.quick_order_view),
     path('api/payment-accounts/', orders_payments.public_payment_accounts_view),
     path('api/staff/login/', orders_staff.staff_login_view),
