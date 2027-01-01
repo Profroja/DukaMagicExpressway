@@ -723,7 +723,17 @@ def admin_order_detail_view(request, order_id):
                     return JsonResponse({"error": "Enter the amount the customer paid."}, status=400)
 
             new_status = (data.get("status") or "").strip()
-            if amount_paid is not None and not new_status:
+            # Step 1: staff confirm the customer's payment (checked on the lipa
+            # statement) and record the amount received. The order then closes
+            # by itself once it is delivered.
+            if (
+                amount_paid is not None
+                and new_status == QuickOrderStatus.CONFIRMED
+                and order.status in (QuickOrderStatus.NEW, QuickOrderStatus.CONTACTED)
+            ):
+                order.amount_paid = amount_paid
+                update_fields.append("amount_paid")
+            elif amount_paid is not None and not new_status:
                 if order.status != QuickOrderStatus.CLOSED:
                     return JsonResponse(
                         {"error": "Record the payment by closing the order."}, status=400
@@ -786,6 +796,12 @@ def admin_order_detail_view(request, order_id):
                 if new_status == QuickOrderStatus.DELIVERED:
                     order.delivered_at = timezone.now()
                     update_fields.append("delivered_at")
+                    # Payment was confirmed at the start: close automatically.
+                    if order.amount_paid is not None:
+                        order.status = QuickOrderStatus.CLOSED
+                        order.closed_at = timezone.now()
+                        order.closed_by = request.user
+                        update_fields += ["closed_at", "closed_by"]
 
             order.updated_by = request.user
             _claim(order, request.user, update_fields)

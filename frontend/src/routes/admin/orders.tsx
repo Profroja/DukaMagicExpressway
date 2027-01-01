@@ -80,6 +80,7 @@ type PurchaseOrder = {
 
 type AdminOrder = {
   handled_by?: string;
+  city?: string;
   id: string;
   product_title: string;
   product_image: string;
@@ -443,7 +444,7 @@ function AdminOrdersPage() {
   const markDelivered = async (order: AdminOrder) => {
     const confirm = await Swal.fire({
       title: "Mark as delivered?",
-      html: `${escapeHtml(order.customer_name)} · ${order.quantity}x ${escapeHtml(order.product_title)}<br/>Next, close the order by recording exactly what the customer paid.`,
+      html: `${escapeHtml(order.customer_name)} · ${order.quantity}x ${escapeHtml(order.product_title)}${order.amount_paid ? `<br/>The order will close automatically with the confirmed payment of <b>${money(order.currency, order.amount_paid)}</b>.` : "<br/>Next, close the order by recording exactly what the customer paid."}`,
       icon: "question",
       showCancelButton: true,
       confirmButtonText: "Delivered",
@@ -611,7 +612,9 @@ function AdminOrdersPage() {
     if (order.status === "cancelled") return "This order was cancelled.";
     switch (step) {
       case 0:
-        return `Call ${order.customer_name} on ${order.customer_phone} to confirm the order.`;
+        return order.customer_payment
+          ? `Check the ${order.customer_payment.provider_label} statement for ${order.customer_name}'s payment, then confirm the amount received.`
+          : `Call ${order.customer_name} on ${order.customer_phone}, confirm the order and the amount they paid.`;
       case 1:
         return booking
           ? "Choose the provider who will do the job, at the price you agreed with them."
@@ -623,7 +626,9 @@ function AdminOrdersPage() {
           ? "Confirm the provider has started the job."
           : "Collect the items from the store.";
       case 4:
-        return booking ? "Mark it done when the job is finished." : "Deliver to the customer.";
+        return booking
+          ? "Mark it done when the job is finished. The order then closes automatically."
+          : "Deliver to the customer. The order then closes automatically.";
       case 5:
         return "Record exactly what the customer paid to close the order.";
       default:
@@ -690,31 +695,17 @@ function AdminOrdersPage() {
     let body: React.ReactNode = null;
     if (step === 0) {
       body = (
-        <div className="flex flex-wrap gap-2">
-          <a
-            href={`tel:${order.customer_phone}`}
-            className="inline-flex h-11 items-center gap-2 rounded-md border border-slate-200 bg-white px-5 text-sm font-bold text-navy hover:border-primary"
-          >
-            <Phone className="size-4 text-primary" /> Call {order.customer_phone}
-          </a>
-          {order.status === "new" && (
-            <Button
-              variant="outline"
-              className={big}
-              disabled={busy}
-              onClick={() => setStatus(order, "contacted")}
-            >
-              <PhoneCall className="size-4" /> Called, waiting
-            </Button>
-          )}
-          <Button
-            className={`${big} bg-gradient-to-r from-primary to-orange-600 text-white`}
-            disabled={busy}
-            onClick={() => setStatus(order, "confirmed")}
-          >
-            <CheckCircle2 className="size-4" /> Customer confirmed
-          </Button>
-        </div>
+        <ConfirmPaymentForm
+          order={order}
+          busy={busy}
+          onCalled={() => setStatus(order, "contacted")}
+          onConfirm={(amount) =>
+            send(order.id, `/api/admin/orders/${order.id}/`, "PATCH", {
+              status: "confirmed",
+              amount_paid: amount,
+            })
+          }
+        />
       );
     } else if (step === 1) {
       body = (
@@ -816,212 +807,225 @@ function AdminOrdersPage() {
           <div className="mt-4">{renderStepPanel(order)}</div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
-          {/* Product */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <h2 className="mb-3 text-xs font-black uppercase tracking-wider text-slate-400">
-              {isBooking ? "Service" : "Product"}
-            </h2>
-            <div className="flex items-center gap-3">
-              <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100">
-                {order.product_image ? (
-                  <img src={order.product_image} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <Package className="size-6 text-slate-300" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className="font-bold text-slate-900">
-                  {isBooking ? "" : `${order.quantity}x `}
-                  {order.product_title}
-                </p>
-                <p className="text-xs text-slate-500">Listed by {order.listed_store}</p>
-                {!order.price_on_request && (
-                  <p className="text-xs text-slate-500">
-                    {money(order.currency, order.unit_price)} each
-                  </p>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* Customer */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <h2 className="mb-3 text-xs font-black uppercase tracking-wider text-slate-400">
-              Customer
-            </h2>
-            <p className="text-lg font-black text-slate-900">{order.customer_name}</p>
-            <a
-              href={`tel:${order.customer_phone}`}
-              className="mt-1 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 text-sm font-black text-white hover:bg-orange-600"
-            >
-              <Phone className="size-4" /> {order.customer_phone}
-            </a>
-            <CustomerPaidNote order={order} />
-            {order.delivery_address && (
-              <p className="mt-3 flex items-start gap-1.5 text-sm text-slate-600">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-slate-400" />{" "}
-                {order.delivery_address}
-              </p>
-            )}
-            {order.delivery_latitude && order.delivery_longitude && (
-              <a
-                href={googleMapsLink(order.delivery_latitude, order.delivery_longitude)}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-sky-600 hover:underline"
-              >
-                <MapPin className="size-4" /> Open location on map
-                {order.delivery_distance_km && (
-                  <span className="font-medium text-slate-400">
-                    · {Number(order.delivery_distance_km)} km away
+        <div className="grid gap-4 xl:grid-cols-2">
+          <DetailTable
+            title={isBooking ? "Booking details" : "Order details"}
+            rows={[
+              [
+                isBooking ? "Service" : "Product",
+                <span className="flex items-center gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-slate-100">
+                    {order.product_image ? (
+                      <img
+                        src={order.product_image}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <Package className="size-4 text-slate-300" />
+                    )}
                   </span>
-                )}
-              </a>
-            )}
-          </section>
+                  <span className="font-bold text-slate-900">{order.product_title}</span>
+                </span>,
+              ],
+              ...(isBooking
+                ? []
+                : [["Quantity", String(order.quantity)] as [string, React.ReactNode]]),
+              [
+                "Unit price",
+                order.price_on_request
+                  ? "Price on request"
+                  : money(order.currency, order.unit_price),
+              ],
+              ["Listed by", order.listed_store],
+              ["Placed", formatDate(order.created_at)],
+              [
+                "Status",
+                <Badge className={`font-bold ${STATUS_BADGE[order.status]}`}>
+                  {STATUS_LABEL[order.status]}
+                </Badge>,
+              ],
+              ...(order.handled_by
+                ? [["Processed by", order.handled_by] as [string, React.ReactNode]]
+                : []),
+            ]}
+          />
 
-          {/* Money */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <h2 className="mb-3 text-xs font-black uppercase tracking-wider text-slate-400">
-              Money
-            </h2>
-            <dl className="space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-slate-500">Items</dt>
-                <dd className="font-semibold text-slate-800">
-                  {order.price_on_request ? "Price on request" : money(order.currency, order.total)}
-                </dd>
-              </div>
-              {Number(order.delivery_fee) > 0 && (
-                <div className="flex justify-between">
-                  <dt className="text-slate-500">Delivery fee</dt>
-                  <dd className="font-semibold text-slate-800">
-                    {money(order.currency, order.delivery_fee)}
-                  </dd>
-                </div>
-              )}
-              <div className="flex justify-between border-t border-slate-100 pt-1.5">
-                <dt className="font-bold text-slate-700">
-                  {order.status === "closed" ? "Customer paid" : "Customer pays"}
-                </dt>
-                <dd className="font-black text-slate-900">
-                  {order.status === "closed" && order.amount_paid
-                    ? money(order.currency, order.amount_paid)
-                    : money(order.currency, order.grand_total)}
-                </dd>
-              </div>
-              {order.cost !== null && (
-                <div className="flex justify-between">
-                  <dt className="text-slate-500">We pay the store</dt>
-                  <dd className="font-semibold text-slate-800">
-                    {money(order.currency, order.cost)}
-                  </dd>
-                </div>
-              )}
-              {order.margin !== null && (
-                <div className="flex justify-between">
-                  <dt className="text-slate-500">Margin</dt>
-                  <dd
+          <DetailTable
+            title="Customer"
+            rows={[
+              ["Name", <span className="font-bold text-slate-900">{order.customer_name}</span>],
+              [
+                "Phone",
+                <a
+                  href={`tel:${order.customer_phone}`}
+                  className="inline-flex items-center gap-1.5 font-bold text-primary hover:underline"
+                >
+                  <Phone className="size-3.5" /> {order.customer_phone}
+                </a>,
+              ],
+              ["City", order.city || "—"],
+              ["Directions", order.delivery_address || "—"],
+              [
+                "Location",
+                order.delivery_latitude && order.delivery_longitude ? (
+                  <a
+                    href={googleMapsLink(order.delivery_latitude, order.delivery_longitude)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-bold text-sky-600 hover:underline"
+                  >
+                    <MapPin className="size-3.5" /> Open on map
+                  </a>
+                ) : (
+                  "—"
+                ),
+              ],
+              [
+                "Distance",
+                order.delivery_distance_km ? `${Number(order.delivery_distance_km)} km` : "—",
+              ],
+            ]}
+          />
+
+          <DetailTable
+            title="Payment"
+            rows={[
+              [
+                "Items",
+                order.price_on_request ? "Price on request" : money(order.currency, order.total),
+              ],
+              ["Delivery fee", money(order.currency, order.delivery_fee)],
+              [
+                "Total to pay",
+                <span className="font-black text-slate-900">
+                  {money(order.currency, order.grand_total)}
+                </span>,
+              ],
+              [
+                "Paid to",
+                order.customer_payment
+                  ? `${order.customer_payment.provider_label} · ${order.customer_payment.account}`
+                  : "Not paid ahead",
+              ],
+              [
+                "Amount received",
+                order.amount_paid ? (
+                  <span className="font-black text-emerald-700">
+                    {money(order.currency, order.amount_paid)} ✓
+                  </span>
+                ) : (
+                  <span className="font-bold text-amber-600">Not confirmed yet</span>
+                ),
+              ],
+              ["Paid to store", order.cost !== null ? money(order.currency, order.cost) : "—"],
+              [
+                "Margin",
+                order.margin !== null ? (
+                  <span
                     className={`font-black ${Number(order.margin) >= 0 ? "text-emerald-600" : "text-red-600"}`}
                   >
                     {money(order.currency, order.margin)}
-                  </dd>
-                </div>
-              )}
-            </dl>
-            {order.status !== "cancelled" && (
-              <button
-                type="button"
-                onClick={() => setCustomerPrice(order)}
-                disabled={busyId === order.id}
-                className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-              >
-                <Pencil className="size-3" />
-                {order.status === "closed"
-                  ? "Correct amount paid"
-                  : order.price_on_request
-                    ? "Set the customer's price"
-                    : "Change the customer's price"}
-              </button>
+                  </span>
+                ) : (
+                  "—"
+                ),
+              ],
+            ]}
+            footer={
+              order.status !== "cancelled" && (
+                <button
+                  type="button"
+                  onClick={() => setCustomerPrice(order)}
+                  disabled={busyId === order.id}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                >
+                  <Pencil className="size-3" />
+                  {order.status === "closed"
+                    ? "Correct amount paid"
+                    : order.price_on_request
+                      ? "Set the customer's price"
+                      : "Change the customer's price"}
+                </button>
+              )
+            }
+          />
+
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <h2 className="border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-500">
+              {isBooking ? "Provider" : "Store"} purchases
+            </h2>
+            {order.purchase_orders.length === 0 ? (
+              <p className="px-4 py-6 text-sm text-slate-500">
+                Not {isBooking ? "booked" : "bought"} from a store yet.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px] text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-left text-[11px] uppercase tracking-wider text-slate-400">
+                      <th className="px-4 py-2.5">PO No.</th>
+                      <th className="px-4 py-2.5">{isBooking ? "Provider" : "Store"}</th>
+                      <th className="px-4 py-2.5 text-right">Amount</th>
+                      <th className="px-4 py-2.5">Status</th>
+                      <th className="px-4 py-2.5">Payment</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {order.purchase_orders.map((po, i) => {
+                      const old = i > 0 || po.status === "rejected" || po.status === "cancelled";
+                      return (
+                        <tr
+                          key={po.id}
+                          className={`border-b border-slate-100 last:border-0 ${old ? "opacity-60" : ""}`}
+                        >
+                          <td className="px-4 py-3 font-mono text-xs font-bold text-slate-600">
+                            {po.po_number}
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-bold text-slate-900">{po.store}</p>
+                            {po.store_phone && (
+                              <a
+                                href={`tel:${po.store_phone}`}
+                                className="text-xs font-bold text-primary hover:underline"
+                              >
+                                {po.store_phone}
+                              </a>
+                            )}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-black text-slate-900">
+                            {po.price_status === "awaiting_quote"
+                              ? "Waiting"
+                              : money(po.currency, po.total)}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold ${PO_BADGE[po.status]}`}
+                            >
+                              {PO_LABEL[po.status]}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            {po.payment_status === "paid" ? (
+                              <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                                Paid
+                                {po.amount_received && ` ${money(po.currency, po.amount_received)}`}
+                              </span>
+                            ) : (
+                              <span className="inline-flex rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-600">
+                                Unpaid
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             )}
           </section>
         </div>
-
-        {/* Stores */}
-        <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-          <h2 className="mb-3 text-xs font-black uppercase tracking-wider text-slate-400">
-            {isBooking ? "Provider" : "Store"} / purchase
-          </h2>
-          {order.purchase_orders.length === 0 ? (
-            <p className="text-sm text-slate-500">
-              Not {isBooking ? "booked" : "bought"} from a store yet.
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {order.purchase_orders.map((po, i) => {
-                const old = i > 0 || po.status === "rejected" || po.status === "cancelled";
-                return (
-                  <div
-                    key={po.id}
-                    className={`rounded-xl border p-3 sm:p-4 ${old ? "border-slate-100 bg-slate-50/60 opacity-75" : "border-primary/30 bg-orange-50/40"}`}
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="flex items-center gap-2 text-base font-black text-slate-900">
-                          <StoreIcon className="size-4 text-primary" /> {po.store}
-                        </p>
-                        {po.store_phone && (
-                          <a
-                            href={`tel:${po.store_phone}`}
-                            className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-white px-3 py-1 text-sm font-black text-primary hover:bg-orange-50"
-                          >
-                            <Phone className="size-3.5" /> {po.store_phone}
-                          </a>
-                        )}
-                        {po.store_id !== order.listed_store_id && (
-                          <p className="mt-1 text-[11px] font-semibold text-amber-600">
-                            Not the store the customer chose
-                          </p>
-                        )}
-                      </div>
-                      <div className="text-right">
-                        <p className="font-mono text-xs text-slate-400">{po.po_number}</p>
-                        <p className="text-sm font-black text-slate-900">
-                          {po.price_status === "awaiting_quote"
-                            ? "Waiting for price"
-                            : money(po.currency, po.total)}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold ${PO_BADGE[po.status]}`}
-                      >
-                        {PO_LABEL[po.status]}
-                      </span>
-                      {ACTIVE_PO.includes(po.status) && <NegotiationBadge po={po} />}
-                      {["accepted", "ready", "picked_up"].includes(po.status) &&
-                        (po.payment_status === "paid" ? (
-                          <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
-                            Paid ✓
-                            {po.amount_received && ` ${money(po.currency, po.amount_received)}`}
-                          </span>
-                        ) : (
-                          <span className="inline-flex rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-600">
-                            Awaiting payment confirmation
-                          </span>
-                        ))}
-                    </div>
-                    {po.vendor_note && (
-                      <p className="mt-2 text-sm italic text-slate-600">“{po.vendor_note}”</p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
 
         <SourcingDialog
           order={sourcingOrder}
@@ -1863,7 +1867,7 @@ function PurchaseDetails({
   );
 }
 
-const STEPS = ["Confirm", "Store", "Payment", "Pick up", "Deliver", "Close"] as const;
+const STEPS = ["Confirm payment", "Store", "Pay store", "Pick up", "Deliver", "Closed"] as const;
 
 /** Index of the step to do now (6 = all done). */
 function currentStep(order: AdminOrder) {
@@ -1894,7 +1898,7 @@ function OrderStepper({ order }: { order: AdminOrder }) {
   const cancelled = order.status === "cancelled";
   const booking = order.listing_type === "service";
   const labels = booking
-    ? ["Confirm", "Provider", "Payment", "Started", "Job done", "Close"]
+    ? ["Confirm payment", "Provider", "Pay provider", "Started", "Job done", "Closed"]
     : [...STEPS];
   return (
     <div className="mb-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white px-4 py-5 sm:px-6">
@@ -1937,6 +1941,147 @@ function OrderStepper({ order }: { order: AdminOrder }) {
       </ol>
       {cancelled && (
         <p className="mt-4 text-center text-sm font-bold text-red-600">This order was cancelled.</p>
+      )}
+    </div>
+  );
+}
+
+/** A formal two-column table of label / value rows. */
+function DetailTable({
+  title,
+  rows,
+  footer,
+}: {
+  title: string;
+  rows: [string, React.ReactNode][];
+  footer?: React.ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <h2 className="border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-500">
+        {title}
+      </h2>
+      <table className="w-full text-sm">
+        <tbody>
+          {rows.map(([label, value]) => (
+            <tr key={label} className="border-b border-slate-100 last:border-0">
+              <th className="w-40 px-4 py-2.5 text-left align-top text-xs font-bold uppercase tracking-wide text-slate-400">
+                {label}
+              </th>
+              <td className="px-4 py-2.5 text-slate-700">{value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {footer && <div className="border-t border-slate-100 px-4 py-3">{footer}</div>}
+    </section>
+  );
+}
+
+/** Step 1: check the customer's payment and record the amount received. */
+function ConfirmPaymentForm({
+  order,
+  busy,
+  onCalled,
+  onConfirm,
+}: {
+  order: AdminOrder;
+  busy: boolean;
+  onCalled: () => void;
+  onConfirm: (amount: string) => void;
+}) {
+  const expected = Number(order.grand_total) > 0 ? String(Number(order.grand_total)) : "";
+  const [amount, setAmount] = useState(expected);
+  const paid = order.customer_payment;
+  const differs = amount !== "" && expected !== "" && Number(amount) !== Number(expected);
+  return (
+    <div className="space-y-4">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <table className="w-full text-sm">
+          <tbody>
+            <tr className="border-b border-slate-100">
+              <th className="w-44 bg-slate-50 px-4 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-slate-500">
+                Customer
+              </th>
+              <td className="px-4 py-2.5 font-bold text-slate-900">
+                {order.customer_name} ·{" "}
+                <a href={`tel:${order.customer_phone}`} className="text-primary hover:underline">
+                  {order.customer_phone}
+                </a>
+              </td>
+            </tr>
+            <tr className="border-b border-slate-100">
+              <th className="bg-slate-50 px-4 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-slate-500">
+                Paid to
+              </th>
+              <td className="px-4 py-2.5 text-slate-800">
+                {paid ? (
+                  <>
+                    <span className="font-bold">{paid.provider_label}</span> · {paid.account}
+                  </>
+                ) : (
+                  <span className="font-bold text-amber-600">
+                    Customer did not pay ahead - call to confirm
+                  </span>
+                )}
+              </td>
+            </tr>
+            <tr className="border-b border-slate-100">
+              <th className="bg-slate-50 px-4 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-slate-500">
+                Paid at
+              </th>
+              <td className="px-4 py-2.5 text-slate-800">
+                {paid?.paid_at ? formatDate(paid.paid_at) : "—"}
+              </td>
+            </tr>
+            <tr>
+              <th className="bg-slate-50 px-4 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-slate-500">
+                Expected
+              </th>
+              <td className="px-4 py-2.5 font-black text-slate-900">
+                {expected ? money(order.currency, expected) : "Price on request"}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="min-w-[220px] flex-1">
+          <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+            Amount received ({order.currency})
+          </span>
+          <Input
+            inputMode="decimal"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
+            placeholder="e.g. 25000"
+            className="mt-1.5 h-11 text-base font-black"
+          />
+        </label>
+        {order.status === "new" && (
+          <Button
+            variant="outline"
+            className="h-11 px-5 text-sm font-bold"
+            disabled={busy}
+            onClick={onCalled}
+          >
+            <PhoneCall className="size-4" /> Called, waiting
+          </Button>
+        )}
+        <Button
+          className="h-11 bg-gradient-to-r from-primary to-orange-600 px-5 text-sm font-bold text-white"
+          disabled={busy || !(Number(amount) > 0)}
+          onClick={() => onConfirm(amount)}
+        >
+          <CheckCircle2 className="size-4" /> Confirm payment
+        </Button>
+      </div>
+      {differs && (
+        <p className="text-xs font-bold text-amber-600">
+          The amount is different from the expected {money(order.currency, expected)}. Check before
+          confirming.
+        </p>
       )}
     </div>
   );
