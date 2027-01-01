@@ -67,17 +67,32 @@ function AdminLayout() {
     fetch("/api/me/", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data?.name) setAdminName(data.name);
-        if (data?.role) setRole(data.role);
+        const isAdmin = data?.role === "admin" || data?.is_staff || data?.is_superuser;
+        if (!data || !(isAdmin || data.role === "staff")) {
+          // Not signed in, or not admin/staff: nothing here for them.
+          navigate({ to: "/login" });
+          return;
+        }
+        if (data.name) setAdminName(data.name);
+        setRole(isAdmin ? "admin" : "staff");
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => navigate({ to: "/login" }));
+  }, [navigate]);
 
   // Staff work on orders only.
+  const staffBlocked = role === "staff" && !STAFF_PAGES.includes(location.pathname);
   useEffect(() => {
-    if (role === "staff" && !STAFF_PAGES.includes(location.pathname))
-      navigate({ to: "/admin/orders" });
-  }, [role, location.pathname, navigate]);
+    if (staffBlocked) navigate({ to: "/admin/orders" });
+  }, [staffBlocked, navigate]);
+
+  // Show nothing until we know who this is, so no one sees another role's pages.
+  if (role === null || staffBlocked) {
+    return (
+      <div className="grid h-[100dvh] place-items-center bg-slate-50">
+        <div className="size-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-[100dvh] overflow-hidden bg-slate-50">

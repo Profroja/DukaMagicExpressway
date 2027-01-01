@@ -29,6 +29,7 @@ function VendorLayout() {
   const [storeName, setStoreName] = useState("");
   const [storeCategory, setStoreCategory] = useState("");
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [allowed, setAllowed] = useState(false);
   const storeKind = storeCategory.toLowerCase();
   const isServiceStore = storeKind === "services";
   const isMixedStore = storeKind === "goods & services";
@@ -54,11 +55,27 @@ function VendorLayout() {
     fetch("/api/me/", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
+        if (data?.role !== "vendor_owner") {
+          window.location.href = "/login";
+          return;
+        }
         if (data?.store?.name) setStoreName(data.store.name);
         if (data?.store?.category) setStoreCategory(data.store.category);
+        setAllowed(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        window.location.href = "/login";
+      });
   }, []);
+
+  // Show nothing until we know this is a vendor.
+  if (!allowed) {
+    return (
+      <div className="grid h-[100dvh] place-items-center bg-slate-50">
+        <div className="size-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-[100dvh] overflow-hidden bg-slate-50">
