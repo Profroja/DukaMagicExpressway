@@ -180,7 +180,7 @@ def _create_store(request, data):
 @csrf_exempt
 def admin_stores_view(request):
     """Admin: GET every store and what it provides; POST to create a store."""
-    if not _is_admin(request.user):
+    if not _handles_orders(request.user):
         return JsonResponse({"error": "Forbidden"}, status=403)
 
     if request.method == "POST":
@@ -226,7 +226,7 @@ def admin_stores_view(request):
 @csrf_exempt
 def admin_store_update_view(request, store_id):
     """Admin: PATCH {"status": "approved"|"suspended"} and/or {"name", "location_name"}."""
-    if not _is_admin(request.user):
+    if not _handles_orders(request.user):
         return JsonResponse({"error": "Forbidden"}, status=403)
     if request.method != "PATCH":
         return JsonResponse({"error": "Method not allowed"}, status=405)

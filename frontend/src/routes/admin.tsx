@@ -28,8 +28,8 @@ export const Route = createFileRoute("/admin")({
   component: AdminLayout,
 });
 
-// Staff see their orders and their own work only.
-const STAFF_PAGES = ["/admin/orders", "/admin/my-work"];
+// Staff manage stores, products and their orders.
+const STAFF_PAGES = ["/admin/stores", "/admin/products", "/admin/orders", "/admin/my-work"];
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Home", href: "/admin" },

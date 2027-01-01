@@ -7,7 +7,7 @@ from django.db.models import Q
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
-from auths.views import _is_admin
+from auths.views import _handles_orders
 from stores.models import Store, StoreCategory, StoreStatus, listing_type_for_category
 from subscriptions.views import unpaid_store_ids_for_month
 from stores.categories import CategoryError, add_category
@@ -210,7 +210,7 @@ def admin_store_listings_view(request, store_id):
 
     Same rules as the vendor's own product page (categories, product vs
     service, price, image)."""
-    if not _is_admin(request.user):
+    if not _handles_orders(request.user):
         return JsonResponse({"error": "Forbidden"}, status=403)
     store = Store.objects.select_related("category").filter(pk=store_id).first()
     if store is None:
@@ -263,7 +263,7 @@ def vendor_categories_view(request):
 @csrf_exempt
 def admin_store_categories_view(request, store_id):
     """Admin: add a category to any store."""
-    if not _is_admin(request.user):
+    if not _handles_orders(request.user):
         return JsonResponse({"error": "Forbidden"}, status=403)
     store = Store.objects.select_related("category").filter(pk=store_id).first()
     if store is None:
@@ -557,7 +557,7 @@ def _admin_listing_payload(item):
 @csrf_exempt
 def admin_products_view(request):
     """Admin: list every listing (product/service) across all stores."""
-    if not _is_admin(request.user):
+    if not _handles_orders(request.user):
         return JsonResponse({"error": "Forbidden"}, status=403)
     if request.method != "GET":
         return JsonResponse({"error": "Method not allowed"}, status=405)
@@ -590,7 +590,7 @@ def admin_products_view(request):
 @csrf_exempt
 def admin_product_update_view(request, listing_id):
     """Admin: show or hide a listing on the public portal."""
-    if not _is_admin(request.user):
+    if not _handles_orders(request.user):
         return JsonResponse({"error": "Forbidden"}, status=403)
     if request.method != "PATCH":
         return JsonResponse({"error": "Method not allowed"}, status=405)
