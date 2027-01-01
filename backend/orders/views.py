@@ -686,6 +686,8 @@ def admin_order_detail_view(request, order_id):
             order = QuickOrder.objects.select_for_update().filter(pk=order_id).first()
             if order is None or not _can_see(request.user, order):
                 return JsonResponse({"error": "Order not found."}, status=404)
+            if order.status == QuickOrderStatus.CLOSED:
+                return JsonResponse({"error": "This order is closed and can no longer be changed."}, status=400)
 
             update_fields = ["updated_by", "updated_at"]
 
@@ -933,6 +935,7 @@ def admin_create_purchase_order_view(request, order_id):
             return JsonResponse({"error": "Order not found."}, status=404)
         if order.status in (
             QuickOrderStatus.CANCELLED,
+            QuickOrderStatus.CLOSED,
             QuickOrderStatus.DELIVERED,
             QuickOrderStatus.PICKED_UP,
         ):
@@ -1071,6 +1074,8 @@ def admin_purchase_order_detail_view(request, po_id):
         )
         if po is None or not _can_see(request.user, po.customer_order):
             return JsonResponse({"error": "Purchase order not found."}, status=404)
+        if po.customer_order.status == QuickOrderStatus.CLOSED:
+            return JsonResponse({"error": "This order is closed and can no longer be changed."}, status=400)
         if po.status not in ACTIVE_PURCHASE_ORDER_STATUSES:
             return JsonResponse({"error": "This purchase order is already closed."}, status=400)
 

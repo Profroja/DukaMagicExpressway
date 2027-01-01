@@ -766,7 +766,7 @@ function AdminOrdersPage() {
     } else {
       body = (
         <p className="flex items-center gap-2 text-sm font-bold text-emerald-700">
-          <CheckCircle2 className="size-5" /> Completed
+          <CheckCircle2 className="size-5" /> Completed · closed, no more changes
           {order.amount_paid && ` · customer paid ${money(order.currency, order.amount_paid)}`}
         </p>
       );
@@ -934,7 +934,7 @@ function AdminOrdersPage() {
               ],
             ]}
             footer={
-              order.status !== "cancelled" && (
+              !["cancelled", "closed"].includes(order.status) && (
                 <button
                   type="button"
                   onClick={() => setCustomerPrice(order)}
@@ -1232,7 +1232,7 @@ function AdminOrdersPage() {
                             Payment not recorded yet
                           </p>
                         )}
-                        {order.status !== "cancelled" && (
+                        {!["cancelled", "closed"].includes(order.status) && (
                           <button
                             type="button"
                             onClick={() => setCustomerPrice(order)}
