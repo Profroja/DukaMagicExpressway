@@ -924,21 +924,6 @@ export function OrderModal({
               })}
             </div>
 
-            <label className="mt-4 block">
-              <span className="text-xs font-bold text-slate-600">
-                {isSwahili
-                  ? "Namba ya muamala (hiari) - kutoka kwenye ujumbe wa malipo"
-                  : "Transaction ID (optional) - from your payment message"}
-              </span>
-              <input
-                value={reference}
-                onChange={(e) => setReference(e.target.value.toUpperCase())}
-                maxLength={100}
-                placeholder={isSwahili ? "mf. QJK7H2X9AB" : "e.g. QJK7H2X9AB"}
-                className="mt-1.5 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 font-mono text-sm font-bold uppercase tracking-wider text-navy outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
-            </label>
-
             {error && (
               <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-600">
                 {error}

@@ -85,7 +85,7 @@ export default function ListingScreen() {
   // Lipa numbers: customers pay first, then tap "Nimeshalipia" to send the order.
   const [accounts, setAccounts] = useState<PaymentAccount[]>([]);
   const [paidWith, setPaidWith] = useState<string | null>(null);
-  const [reference, setReference] = useState("");
+  const reference = "";
   const [copied, setCopied] = useState<string | null>(null);
   // Keep the form above the keyboard and the focused field in view.
   const { ref: rootRef, overlap: keyboardOverlap } = useKeyboardOverlap();
@@ -589,23 +589,6 @@ export default function ListingScreen() {
               );
             })}
 
-            <Text style={[styles.payLabel, { textTransform: "none", letterSpacing: 0 }]}>{t("transactionId")}</Text>
-            <View style={styles.inputWrap}>
-              <Ionicons name="receipt-outline" size={18} color={Colors.textFaint} />
-              <TextInput
-                value={reference}
-                onChangeText={(v) => setReference(v.toUpperCase())}
-                placeholder={t("transactionPlaceholder")}
-                placeholderTextColor={Colors.textFaint}
-                style={[styles.input, { fontWeight: "800", letterSpacing: 1 }]}
-                autoCapitalize="characters"
-                autoCorrect={false}
-                maxLength={100}
-                returnKeyType="send"
-                onFocus={revealField}
-                onSubmitEditing={submit}
-              />
-            </View>
 
             {!!error && (
               <View style={styles.error}>
