@@ -220,7 +220,6 @@ function AdminDeliveryPage() {
             <LocationPicker
               value={hub}
               onChange={pickHub}
-              locateLabel="Use my current location"
               className="h-80"
             />
             <p className="mt-2 text-xs text-slate-400">

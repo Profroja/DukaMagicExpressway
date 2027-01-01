@@ -658,8 +658,8 @@ export function OrderModal({
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
                 {isSwahili
-                  ? 'Bonyeza "Tumia mahali nilipo", au gusa ramani kuweka alama mahali halisi.'
-                  : 'Tap "Use my location", or tap the map to drop the pin on the exact spot.'}
+                  ? "Tunatafuta mahali ulipo. Unaweza pia kutafuta mahali, au kugusa ramani kuweka alama."
+                  : "We find your location automatically. You can also search a place, or tap the map to move the pin."}
               </p>
             </div>
 
@@ -667,7 +667,12 @@ export function OrderModal({
               <LocationPicker
                 value={location}
                 onChange={pickLocation}
-                locateLabel={isSwahili ? "Tumia mahali nilipo" : "Use my location"}
+                searchPlaceholder={
+                  isSwahili ? "Tafuta mahali, mtaa au eneo..." : "Search a place, street or area..."
+                }
+                locatingLabel={
+                  isSwahili ? "Tunatafuta mahali ulipo..." : "Finding your location..."
+                }
                 className="h-[42dvh] min-h-[260px] sm:h-[380px]"
               />
             </div>
