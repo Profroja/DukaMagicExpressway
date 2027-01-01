@@ -27,6 +27,8 @@ export function LocationPicker({
   const [query, setQuery] = useState("");
   const [places, setPlaces] = useState<Place[]>([]);
   const [searching, setSearching] = useState(false);
+  // The text we put in the box after a pick: don't search it again.
+  const pickedRef = useRef("");
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<google.maps.Map | null>(null);
   const markerRef = useRef<google.maps.Marker | null>(null);
@@ -127,7 +129,7 @@ export function LocationPicker({
   // Search places by name (Tanzania first) as the customer types.
   useEffect(() => {
     const term = query.trim();
-    if (term.length < 3) {
+    if (term.length < 3 || term === pickedRef.current) {
       setPlaces([]);
       return;
     }
@@ -175,6 +177,7 @@ export function LocationPicker({
   }, [query]);
 
   const choosePlace = (place: Place) => {
+    pickedRef.current = place.label.trim();
     setQuery(place.label);
     setPlaces([]);
     setMapError(null);
