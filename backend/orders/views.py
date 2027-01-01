@@ -378,7 +378,7 @@ def vendor_orders_view(request):
 
         with transaction.atomic():
             po = (
-                StorePurchaseOrder.objects.select_for_update()
+                StorePurchaseOrder.objects.select_for_update(of=("self",))
                 .filter(pk=order_id, store=store)
                 .first()
             )
@@ -1064,7 +1064,7 @@ def admin_purchase_order_detail_view(request, po_id):
 
     with transaction.atomic():
         po = (
-            StorePurchaseOrder.objects.select_for_update()
+            StorePurchaseOrder.objects.select_for_update(of=("self",))
             .select_related("customer_order", "store__owner")
             .filter(pk=po_id)
             .first()
@@ -1150,9 +1150,19 @@ def admin_purchase_order_detail_view(request, po_id):
             po.updated_by = request.user
             po.save(update_fields=["status", "picked_up_at", "updated_by", "updated_at"])
             if order.status != QuickOrderStatus.CANCELLED:
-                order.status = QuickOrderStatus.PICKED_UP
+                # Our rider collects from the store and takes it straight to the
+                # customer: pick-up and delivery are one step.
+                now = timezone.now()
+                order.status = QuickOrderStatus.DELIVERED
+                order.delivered_at = now
+                fields = ["status", "delivered_at", "updated_by", "updated_at"]
+                if order.amount_paid is not None:
+                    order.status = QuickOrderStatus.CLOSED
+                    order.closed_at = now
+                    order.closed_by = request.user
+                    fields += ["closed_at", "closed_by"]
                 order.updated_by = request.user
-                order.save(update_fields=["status", "updated_by", "updated_at"])
+                order.save(update_fields=fields)
         elif new_status == PurchaseOrderStatus.CANCELLED:
             po.status = PurchaseOrderStatus.CANCELLED
             po.updated_by = request.user

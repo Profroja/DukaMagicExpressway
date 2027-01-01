@@ -511,8 +511,28 @@ function AdminOrdersPage() {
     });
   };
 
-  const markPickedUp = (order: AdminOrder, po: PurchaseOrder) =>
-    send(order.id, `/api/admin/purchase-orders/${po.id}/`, "PATCH", { status: "picked_up" });
+  /** Picked up from the store and delivered to the customer: one step. */
+  const markPickedUp = async (order: AdminOrder, po: PurchaseOrder) => {
+    const booking = order.listing_type === "service";
+    const confirm = await Swal.fire({
+      title: booking ? "Job done?" : "Picked up & delivered?",
+      html:
+        `${escapeHtml(order.customer_name)} · ${order.quantity}x ${escapeHtml(order.product_title)}<br/>` +
+        (booking
+          ? `Provider: <b>${escapeHtml(po.store)}</b>`
+          : `Collected from <b>${escapeHtml(po.store)}</b> and delivered to the customer.`) +
+        (order.amount_paid
+          ? `<br/>The order will close with the confirmed payment of <b>${money(order.currency, order.amount_paid)}</b>.`
+          : ""),
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: booking ? "Job done" : "Delivered",
+      confirmButtonColor: "#059669",
+      cancelButtonColor: "#64748b",
+    });
+    if (confirm.isConfirmed)
+      send(order.id, `/api/admin/purchase-orders/${po.id}/`, "PATCH", { status: "picked_up" });
+  };
 
   const deleteOrder = async (order: AdminOrder) => {
     const pos = order.purchase_orders;
@@ -623,8 +643,8 @@ function AdminOrdersPage() {
         return "Record how the store was paid for this older purchase.";
       case 3:
         return booking
-          ? "Confirm the provider has started the job."
-          : "Collect the items from the store.";
+          ? "Mark it done when the job is finished. The order then closes automatically."
+          : "Collect the items from the store and deliver them to the customer. The order then closes automatically.";
       case 4:
         return booking
           ? "Mark it done when the job is finished. The order then closes automatically."
@@ -730,12 +750,12 @@ function AdminOrdersPage() {
     } else if (step === 3 && po) {
       body = (
         <Button
-          className={`${big} bg-indigo-600 text-white hover:bg-indigo-700`}
+          className={`${big} bg-emerald-600 text-white hover:bg-emerald-700`}
           disabled={busy}
           onClick={() => markPickedUp(order, po)}
         >
-          <PackageCheck className="size-4" />{" "}
-          {booking ? "Provider has started" : `Picked up from ${po.store}`}
+          <Truck className="size-4" />{" "}
+          {booking ? "Job done" : `Picked up from ${po.store} & delivered`}
         </Button>
       );
     } else if (step === 4) {
@@ -1895,9 +1915,16 @@ function PurchaseDetails({
   );
 }
 
-const STEPS = ["Confirm payment", "Store", "Pay store", "Pick up", "Deliver", "Closed"] as const;
-/** Step 2 (pay store) now happens inside the Store step, so it is not shown. */
-const SHOWN_STEPS = [0, 1, 3, 4, 5];
+const STEPS = [
+  "Confirm payment",
+  "Store",
+  "Pay store",
+  "Pick up & deliver",
+  "Deliver",
+  "Closed",
+] as const;
+/** Pay store happens inside the Store step, and pick-up + delivery are one step. */
+const SHOWN_STEPS = [0, 1, 3, 5];
 
 /** Index of the step to do now (6 = all done). */
 function currentStep(order: AdminOrder) {
@@ -1928,11 +1955,16 @@ function OrderStepper({ order }: { order: AdminOrder }) {
   const cancelled = order.status === "cancelled";
   const booking = order.listing_type === "service";
   const allLabels = booking
-    ? ["Confirm payment", "Provider", "Pay provider", "Started", "Job done", "Closed"]
+    ? ["Confirm payment", "Provider", "Pay provider", "Job done", "Job done", "Closed"]
     : [...STEPS];
   const labels = SHOWN_STEPS.map((i) => allLabels[i] as string);
   // Position in the shown steps; an older unpaid purchase stays on "Store".
-  const step = rawStep >= 6 ? labels.length : SHOWN_STEPS.findIndex((i) => i >= rawStep);
+  const step =
+    rawStep >= 6
+      ? labels.length
+      : rawStep === 4
+        ? SHOWN_STEPS.indexOf(3)
+        : SHOWN_STEPS.findIndex((i) => i >= rawStep);
   return (
     <div className="mb-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white px-4 py-5 sm:px-6">
       <ol className="flex min-w-[560px] items-start">
